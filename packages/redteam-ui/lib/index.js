@@ -176,7 +176,7 @@ async function updatePreflight(ctx) {
 }
 
 /** 更新源：GitHub Release（不再依赖 npm registry / npm 账号）。 */
-const UPDATE_REPO = 'Jueze-2019/dsh-redteam-mode'
+const UPDATE_REPO = 'devilarch/dsh-redteam-mode'
 const UPDATE_CACHE_MS = 60 * 1000
 let updateReleaseCache = null
 
