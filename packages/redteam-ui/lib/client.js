@@ -88,7 +88,7 @@ window.__ModuleLoader__.load({
     function SecretText(props) {
       const value = String(props.value === undefined || props.value === null ? '' : props.value)
       const [shown, setShown] = React.useState(false)
-      if (value === '') return h('span', { className: 'rt-secret-none' }, props.empty || '未记录')
+      if (value === '') return h('span', { className: 'rt-secret-none' }, props.empty || "Not recorded")
       return h('span', {
         className: props.className || 'rt-mono',
         style: { display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%' },
@@ -97,7 +97,7 @@ window.__ModuleLoader__.load({
         h('button', {
           className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
           onClick: (e) => { e.stopPropagation(); setShown((v) => !v) },
-        }, shown ? '隐藏' : '显示'))
+        }, shown ? "Hidden" : "Show"))
     }
 
     const splitTableRow = (line) => {
@@ -324,7 +324,7 @@ window.__ModuleLoader__.load({
       }).catch(() => { shotLoading.delete(key) })
       shotLoading.set(key, p)
     }
-    const SHOT_KIND = { screenshot: '现场截图', card: '记录生成的证据摘录' }
+    const SHOT_KIND = { screenshot: "Live screenshot", card: "Record-generated evidence excerpt" }
 
     /** 单张图：点一下全屏放大（固定定位，不受所在容器限制）。 */
     const ShotImage = ({ eng, shot, height }) => {
@@ -334,25 +334,25 @@ window.__ModuleLoader__.load({
       const card = shot.kind === 'card'
       return h('div', { className: 'rt-shot' },
         src === null
-          ? h('div', { className: 'rt-shot-thumb rt-shot-loading', style: { height: (height || 96) + 'px' } }, '载入中…')
+          ? h('div', { className: 'rt-shot-thumb rt-shot-loading', style: { height: (height || 96) + 'px' } }, "Loading…")
           : h('img', {
-              className: 'rt-shot-thumb', src: src, alt: shot.label || ('证据 ' + shot.id),
+              className: 'rt-shot-thumb', src: src, alt: shot.label || ("Evidence " + shot.id),
               style: { height: (height || 96) + 'px', cursor: 'zoom-in' },
               onClick: () => setZoom(true),
             }),
         h('div', { className: 'rt-shot-cap' },
           h('span', { className: 'rt-tag ' + (card ? 'rt-tag-warn' : 'rt-tag-live'), title: card
-            ? '由当日记录生成的证据摘录，不是现场截图 —— 报告里同样会标注'
-            : '现场截图' }, SHOT_KIND[shot.kind] || shot.kind || '证据'),
+            ? "Evidence excerpt generated from today's records, not a live screenshot — also noted in the report"
+            : "Live screenshot" }, SHOT_KIND[shot.kind] || shot.kind || "Evidence"),
           h('span', { className: 'rt-shot-label', title: shot.label || shot.note || '' },
             shot.label || shot.target || ('#' + shot.id))),
         zoom
           ? h('div', { className: 'rt-shot-zoom', onClick: () => setZoom(false) },
               h('img', { src: src, alt: shot.label || '' }),
               h('div', { className: 'rt-shot-zoom-cap' }, (shot.label || shot.target || '')
-                + (card ? '　·　由当日记录生成（非现场截图）' : '')
-                + (shot.captured_at ? '　·　' + fmt(shot.captured_at) : '')
-                + '　·　点击任意处关闭'))
+                + (card ? " · Generated from today's records (not a live screenshot)" : '')
+                + (shot.captured_at ? " · " + fmt(shot.captured_at) : '')
+                + " · Click anywhere to close"))
           : null)
     }
 
@@ -362,9 +362,9 @@ window.__ModuleLoader__.load({
       if (list.length === 0) return null
       return h('div', { className: 'rt-shots' },
         h('div', { className: 'rt-shots-head' },
-          h('b', null, title || '证据截图'),
-          h('span', { className: 'rt-shots-n' }, '显示 ' + list.length + ' 张'
-            + (total && total > list.length ? '（该得分点共 ' + total + ' 张，取代表图）' : ''))),
+          h('b', null, title || "Evidence screenshot"),
+          h('span', { className: 'rt-shots-n' }, "Show " + list.length + " images"
+            + (total && total > list.length ? " (this scoring item has " + total + " images, showing representative)" : ''))),
         h('div', { className: 'rt-shot-row' }, list.map((sh) => h(ShotImage, { key: 'sh' + sh.id, eng: eng, shot: sh }))))
     }
 
@@ -433,7 +433,7 @@ window.__ModuleLoader__.load({
 
     /** 「跟随来源」标签：面板为什么显示这个靶标，一眼可辨（排查时全靠它）。 */
     const FOLLOW_SOURCE = {
-      bound: '落盘绑定', title: '会话标题', last: '上次选择', default: '默认单位',
+      bound: "Storage binding", title: "Session title", last: "Last selection", default: "Default unit",
     }
 
     /* 当前会话信息（id + 标题）：会话头部的开关是 session 作用域，由它写进来。 */
@@ -451,17 +451,17 @@ window.__ModuleLoader__.load({
 
     /* 知识库归类（与 core.js 的 POC_CATEGORIES 一致；面板按它分组） */
     const POC_CAT_NAME = {
-      rce: '远程命令执行', deserialization: '反序列化', 'file-upload': '文件上传 getshell',
-      sqli: 'SQL 注入', unauthorized: '未授权访问', 'auth-bypass': '认证绕过 / 越权',
-      'weak-password': '弱口令 / 爆破', ssrf: 'SSRF', xxe: 'XXE',
-      'path-traversal': '目录穿越 / 任意文件读', 'info-leak': '信息泄露',
-      privesc: '提权 / 横向', tunnel: '隧道 / 代理', other: '其它',
+      rce: "Remote command execution", deserialization: "Deserialization", 'file-upload': "File upload getshell",
+      sqli: "SQL injection", unauthorized: "Unauthorized access", 'auth-bypass': "Auth bypass / IDOR",
+      'weak-password': "Weak password / brute force", ssrf: 'SSRF', xxe: 'XXE',
+      'path-traversal': "Path traversal / arbitrary file read", 'info-leak': "Information disclosure",
+      privesc: "Privilege escalation / lateral movement", tunnel: "Tunnels / proxies", other: "Other",
     }
     const POC_CAT_ORDER = Object.keys(POC_CAT_NAME)
     /* 角色 code → 中文（报告/知识库都要标"谁发现的"） */
     const ROLE_LABEL = {
-      plan: '主会话（指挥）', recon: '信息收集', assess: '资产梳理',
-      'vuln-scan': '漏洞发现', exploit: '漏洞利用', internal: '内网渗透',
+      plan: "Main session (command)", recon: "Recon", assess: "Asset assessment",
+      'vuln-scan': "Vulnerability discovery", exploit: "Exploitation", internal: "Intranet penetration",
     }
 
     const fmt = (s) => (s ? String(s).replace('T', ' ').slice(0, 16) : '—')
@@ -470,7 +470,7 @@ window.__ModuleLoader__.load({
       const t = String(s || '').replace('T', ' ')
       return t.length >= 16 ? t.slice(5, 16) : (t || '—')
     }
-    const provLabel = (p) => (p === 'passive' ? '被动' : p === 'active' ? '主动' : '未知')
+    const provLabel = (p) => (p === 'passive' ? "Passive" : p === 'active' ? "Active" : "Unknown")
     /** 统一元数据表：短字段固定标签列，长值自动换行；四类卡片共用。 */
     const Meta = (props) => {
       const rows = (props.rows || []).filter(Boolean)
@@ -499,7 +499,7 @@ window.__ModuleLoader__.load({
       const text = String(props.text === undefined || props.text === null ? '' : props.text)
       if (text.trim() === '') return null
       return h('details', { className: 'rt-raw' + (props.className ? ' ' + props.className : '') },
-        h('summary', null, props.label || ('展开原始内容（' + text.length + ' 字）')),
+        h('summary', null, props.label || ("Expand raw content (" + text.length + " chars)")),
         h('pre', { className: 'rt-raw-pre' }, text))
     }
     /** 卡片头：标题/标签与操作按钮分开，长标题换行，按钮不挤进标签行。 */
@@ -588,22 +588,23 @@ window.__ModuleLoader__.load({
      */
     const copyWithFeedback = async (text, label, onResult) => {
       const okFlag = await copyText(text)
-      const message = okFlag ? '已复制：' + label : '复制失败（浏览器未授权剪贴板）—— 请手动选中文本复制'
+      const message = okFlag ? "Copied:" + label : "Copy failed (clipboard not authorized by browser) — please select the text and copy manually"
       if (typeof onResult === 'function') onResult(okFlag, message)
       return okFlag
     }
 
     function ProvTag(props) {
-      if (!props.p) return h('span', { className: 'rt-tag' }, '未知')
+      if (!props.p) return h('span', { className: 'rt-tag' }, "Unknown")
       return h('span', { className: 'rt-tag rt-tag-' + props.p }, provLabel(props.p))
     }
 
-    const TEST_LABEL = { untested: '未测试', testing: '测试中', tested: '已测试', blocked: '被封禁', abandoned: '已放弃', no_surface: '无攻击面' }
-    const PRI_LABEL = { high: '高', medium: '中', low: '低' }
+    const TEST_LABEL = { untested: "Untested", testing: "Testing", tested: "Tested", blocked: "Blocked", abandoned: "Abandoned", no_surface: "No attack surface" }
+    const PRI_LABEL = { high: "High", medium: "Medium", low: "Low" }
+    const STRENGTH_LABEL = { '强': 'Strong', '中': 'Medium', '弱': 'Weak' }
 
     /** 资产易打性徽章。 */
     function PriTag(props) {
-      if (!props.p) return h('span', { className: 'rt-tag' }, '未评')
+      if (!props.p) return h('span', { className: 'rt-tag' }, "Not rated")
       return h('span', { className: 'rt-pri rt-pri-' + props.p, title: props.title || '' }, PRI_LABEL[props.p] || props.p)
     }
 
@@ -642,7 +643,7 @@ window.__ModuleLoader__.load({
           api({ op: 'agentsStatus' }),
         ]).then(([c, sc, se, ag]) => {
           setLoading(false)
-          if (!c || c.ok === false) { setErr((c && c.error) || '读取战况失败'); return }
+          if (!c || c.ok === false) { setErr((c && c.error) || "Failed to read situation"); return }
           setChain(c); setScores(sc && sc.ok !== false ? sc : null)
           setSessions(se && se.ok !== false ? se : null); setAgents(ag && ag.ok !== false ? ag : null)
         }, (e) => { setLoading(false); setErr(String((e && e.message) || e)) })
@@ -680,14 +681,14 @@ window.__ModuleLoader__.load({
         return h('div', Object.assign({
           key: 'gap' + p.id, className: 'rt-ov-gap',
           title: p.name,
-        }, clickable(() => onGo('scores'), { label: '查看得分目标：' + p.name })),
+        }, clickable(() => onGo('scores'), { label: "View scoring targets:" + p.name })),
           h('span', { className: 'rt-ov-rank' }, String(i + 1).padStart(2, '0')),
           h('div', { className: 'rt-ov-gap-main' },
             h('div', { className: 'rt-ov-gap-name' }, p.name),
             h('div', { className: 'rt-ov-gap-meta' },
               p.cap > 0
-                ? h('span', null, '规则已用 ' + (p.cap_used || 0) + ' / ' + p.cap + ' 分')
-                : h('span', { className: 'rt-tag' }, '一次性 / 按目标')),
+                ? h('span', null, "Rule used " + (p.cap_used || 0) + ' / ' + p.cap + " pts")
+                : h('span', { className: 'rt-tag' }, "One-time / per target")),
             p.cap > 0 ? h('div', { className: 'rt-ov-bar' }, h('div', { style: { width: capPct + '%', background: 'var(--dsw-alias-brand-primary)' } })) : null),
           h('span', { className: 'rt-ov-pts' }, '+' + (p.points || 0)))
       })
@@ -697,13 +698,13 @@ window.__ModuleLoader__.load({
         const capPct = p.cap > 0 ? Math.min(100, Math.round(((Number(p.cap_used) || 0) / Number(p.cap)) * 100)) : 0
         return h('div', Object.assign({
           key: 'got' + p.id, className: 'rt-ov-gap', title: p.name,
-        }, clickable(() => onGo('scores'), { label: '查看已得分：' + p.name })),
+        }, clickable(() => onGo('scores'), { label: "View scored:" + p.name })),
           h('span', { className: 'rt-ov-rank' }, String(i + 1).padStart(2, '0')),
           h('div', { className: 'rt-ov-gap-main' },
             h('div', { className: 'rt-ov-gap-name' }, p.name),
             h('div', { className: 'rt-ov-gap-meta' },
-              h('span', null, '已得 ' + earned + ' 分'
-                + (p.cap > 0 ? ' · 规则已用 ' + (p.cap_used || 0) + ' / ' + p.cap : ''))),
+              h('span', null, "Scored " + earned + " pts"
+                + (p.cap > 0 ? " · Rule used " + (p.cap_used || 0) + ' / ' + p.cap : ''))),
             p.cap > 0 ? h('div', { className: 'rt-ov-bar' }, h('div', { style: { width: capPct + '%', background: '#10b981' } })) : null),
           h('span', { className: 'rt-ov-pts rt-ov-pts-got' }, '+' + earned))
       })
@@ -711,93 +712,93 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'rt-main rt-ov' },
         h('div', { className: 'rt-ov-head' },
           h('div', { className: 'rt-ov-heading' },
-            h('div', { className: 'rt-ov-eyebrow' }, 'RED TEAM / 作战态势'),
+            h('div', { className: 'rt-ov-eyebrow' }, "RED TEAM / SITUATION"),
             h('div', { className: 'rt-ov-title-row' },
-              h('span', { className: 'rt-ov-title', title: eng || '' }, eng || '未选择靶标'),
-              current ? h('span', { className: 'rt-ov-stage-chip', style: { borderColor: current.color || 'var(--dsw-alias-border-l1)' }, }, '当前 · ' + current.name) : null)),
+              h('span', { className: 'rt-ov-title', title: eng || '' }, eng || "No target selected"),
+              current ? h('span', { className: 'rt-ov-stage-chip', style: { borderColor: current.color || 'var(--dsw-alias-border-l1)' }, }, "Current · " + current.name) : null)),
           h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn', disabled: loading, onClick: load }, loading ? '刷新中…' : '刷新')),
+          h('button', { className: 'rt-btn', disabled: loading, onClick: load }, loading ? "Refreshing…" : "Refresh")),
         err ? h('div', { className: 'rt-err', style: { margin: '0 16px 8px' } }, err) : null,
         h('div', { className: 'rt-ov-scroll' },
           h('section', { className: 'rt-ov-hero' },
             h('div', { className: 'rt-ov-score' },
-              h('div', { className: 'rt-ov-score-label' }, '累计得分'),
-              h('div', { className: 'rt-ov-score-num' }, String(points), h('small', null, '分')),
-              h('div', { className: 'rt-ov-score-sub' }, current ? '当前阶段 · ' + current.name : '还没有得分记录'),
-              h('button', { className: 'rt-btn', onClick: () => onGo('scores') }, '查看得分 →')),
+              h('div', { className: 'rt-ov-score-label' }, "Cumulative score"),
+              h('div', { className: 'rt-ov-score-num' }, String(points), h('small', null, "pts")),
+              h('div', { className: 'rt-ov-score-sub' }, current ? "Current phase · " + current.name : "No score records yet"),
+              h('button', { className: 'rt-btn', onClick: () => onGo('scores') }, "View score →")),
             h('div', { className: 'rt-ov-rail' },
-              h('div', { className: 'rt-ov-rail-head' }, '四阶段推进'),
+              h('div', { className: 'rt-ov-rail-head' }, "Four-phase progression"),
               h('div', { className: 'rt-ov-stages' },
                 stages.map((x, i) => h('div', {
                   key: 'st' + x.code,
                   className: 'rt-ov-stage' + (current && current.code === x.code ? ' on' : '') + ((x.points || 0) > 0 ? ' has' : ''),
                   style: { '--stage': x.color || 'var(--dsw-alias-brand-primary)' },
-                  title: (x.goal || '') + ' · 本阶段 ' + (x.points || 0) + ' 分 · 累计 ' + (x.cumulative || 0) + ' 分',
+                  title: (x.goal || '') + " · This phase " + (x.points || 0) + " pts · cumulative " + (x.cumulative || 0) + " pts",
                 },
                   h('div', { className: 'rt-ov-node' }, String(i + 1)),
                   h('div', { className: 'rt-ov-stage-name' }, x.name),
-                  h('div', { className: 'rt-ov-stage-pts' }, (x.points || 0) + ' 分'),
-                  h('div', { className: 'rt-ov-stage-cum' }, '累计 ' + (x.cumulative || 0))))),
+                  h('div', { className: 'rt-ov-stage-pts' }, (x.points || 0) + " pts"),
+                  h('div', { className: 'rt-ov-stage-cum' }, "Cumulative " + (x.cumulative || 0))))),
             )),
           h('div', { className: 'rt-ov-grid' },
             h('section', { className: 'rt-ov-card rt-ov-card-wide' },
               h('div', { className: 'rt-ov-card-head' },
-                h('span', { className: 'rt-ov-card-title' }, '得分'),
+                h('span', { className: 'rt-ov-card-title' }, "Score"),
                 h('div', { className: 'rt-spacer' }),
-                h('button', { className: 'rt-btn', onClick: () => onGo('scores') }, '全部得分点')),
+                h('button', { className: 'rt-btn', onClick: () => onGo('scores') }, "All scoring items")),
               h('div', { className: 'rt-ov-score-tabs' },
                 h('button', {
                   className: 'rt-ov-score-tab' + (scoreView === 'current' ? ' on' : ''),
                   onClick: () => setScoreView('current'),
                 },
-                  h('span', { className: 'rt-ov-score-tab-label' }, '当前得分'),
-                  h('span', { className: 'rt-ov-score-tab-value' }, points + ' 分'),
-                  h('span', { className: 'rt-ov-score-tab-sub' }, '已得分 ' + achievedAll.length + ' 项')),
+                  h('span', { className: 'rt-ov-score-tab-label' }, "Current score"),
+                  h('span', { className: 'rt-ov-score-tab-value' }, points + " pts"),
+                  h('span', { className: 'rt-ov-score-tab-sub' }, "Scored " + achievedAll.length + " items")),
                 h('button', {
                   className: 'rt-ov-score-tab' + (scoreView === 'next' ? ' on' : ''),
                   onClick: () => setScoreView('next'),
                 },
-                  h('span', { className: 'rt-ov-score-tab-label' }, '下一步得分'),
+                  h('span', { className: 'rt-ov-score-tab-label' }, "Next scoring step"),
                   h('span', { className: 'rt-ov-score-tab-value' }, 'Top ' + gaps.length),
-                  h('span', { className: 'rt-ov-score-tab-sub' }, '高分缺口'))),
+                  h('span', { className: 'rt-ov-score-tab-sub' }, "High-value gaps"))),
               scoreView === 'current'
                 ? (achievedRows.length
                     ? h('div', { className: 'rt-ov-gaps' }, achievedRows)
-                    : h('div', { className: 'rt-ov-empty' }, scores ? '还没有已得分项目；点「下一步得分」看缺口。' : '加载中…'))
+                    : h('div', { className: 'rt-ov-empty' }, scores ? "No scored items yet; click \"Next scoring step\" to see gaps." : "Loading…"))
                 : (gaps.length
                     ? h('div', { className: 'rt-ov-gaps' }, gapRows)
-                    : h('div', { className: 'rt-ov-empty' }, scores ? '当前没有可补的高分缺口。' : '加载中…'))),
+                    : h('div', { className: 'rt-ov-empty' }, scores ? "No high-value gaps to fill right now." : "Loading…"))),
             h('section', { className: 'rt-ov-card' },
               h('div', { className: 'rt-ov-card-head' },
-                h('span', { className: 'rt-ov-card-title' }, '入口'),
+                h('span', { className: 'rt-ov-card-title' }, "Entry"),
                 h('div', { className: 'rt-spacer' }),
-                h('button', { className: 'rt-btn', onClick: () => onGo('sessions') }, '会话隧道')),
+                h('button', { className: 'rt-btn', onClick: () => onGo('sessions') }, "Session tunnels")),
               h('div', { className: 'rt-ov-metric-row' },
-                metric('WebShell', onlineShells.length + '/' + shells.length, '在线', onlineShells.length ? 'ok' : 'mute'),
-                metric('隧道', activeTunnels.length + '/' + tunnels.length, '可用', activeTunnels.length ? 'ok' : 'mute')),
+                metric('WebShell', onlineShells.length + '/' + shells.length, "Online", onlineShells.length ? 'ok' : 'mute'),
+                metric("Tunnels", activeTunnels.length + '/' + tunnels.length, "Available", activeTunnels.length ? 'ok' : 'mute')),
               h('div', { className: 'rt-ov-entry-list' },
                 activeTunnels.length
                   ? activeTunnels.slice(0, 3).map((t) => {
-                      const reach = String(t.reach || '未写可达')
+                      const reach = String(t.reach || "Reachability not specified")
                       return h('div', { key: 't' + t.id, className: 'rt-ov-entry' },
                         h('span', { className: 'rt-ov-dot' }),
                         h('span', { className: 'rt-ov-entry-addr' }, t.listen || '—'),
                         h('span', { className: 'rt-ov-entry-kind' }, t.kind || 'tunnel'),
                         h('span', { className: 'rt-ov-entry-reach', title: reach }, reach))
                     })
-                  : h('div', { className: 'rt-ov-empty' }, '暂无可用隧道'))),
+                  : h('div', { className: 'rt-ov-empty' }, "No available tunnels"))),
             h('section', { className: 'rt-ov-card' },
               h('div', { className: 'rt-ov-card-head' },
-                h('span', { className: 'rt-ov-card-title' }, '缺口与编队'),
+                h('span', { className: 'rt-ov-card-title' }, "Gaps & roster"),
                 h('div', { className: 'rt-spacer' }),
-                h('span', { className: 'rt-tag' }, '实时')),
+                h('span', { className: 'rt-tag' }, "Live")),
               h('div', { className: 'rt-ov-metric-row' },
-                metric('未评资产', String(tests.untested || 0), '台', (tests.untested || 0) > 0 ? 'warn' : 'mute'),
-                metric('服务已拿满', String((scores && scores.summary && scores.summary.serviceCappedHits) || 0), '条', 'mute'),
-                metric('执行智能体', used === null ? '—' : used + '/' + max, '在跑', used ? 'ok' : 'mute')),
+                metric("Unrated assets", String(tests.untested || 0), "hosts", (tests.untested || 0) > 0 ? 'warn' : 'mute'),
+                metric("Service maxed out", String((scores && scores.summary && scores.summary.serviceCappedHits) || 0), "entries", 'mute'),
+                metric("Execution agents", used === null ? '—' : used + '/' + max, "Running", used ? 'ok' : 'mute')),
               h('div', { className: 'rt-ov-actions' },
-                h('button', { className: 'rt-btn', onClick: () => onGo('assets') }, '资产测绘'),
-                h('button', { className: 'rt-btn', onClick: () => onGo('agents') }, '智能体')))))
+                h('button', { className: 'rt-btn', onClick: () => onGo('assets') }, "Asset mapping"),
+                h('button', { className: 'rt-btn', onClick: () => onGo('agents') }, "Agent")))))
       )
     }
 
@@ -843,7 +844,7 @@ window.__ModuleLoader__.load({
         }).then((r) => {
           if (my !== seq.current) return
           if (!r || r.ok === false) {
-            setState({ loading: false, error: (r && r.error) || '查询失败', total: 0, items: [] })
+            setState({ loading: false, error: (r && r.error) || "Query failed", total: 0, items: [] })
             return
           }
           setState({ loading: false, error: null, total: r.total, items: r.items || [] })
@@ -883,28 +884,28 @@ window.__ModuleLoader__.load({
       const sideChildren = []
       sideChildren.push(h('div', Object.assign({
         key: 'all', className: 'rt-seg' + (cidr === null && view !== 'testing' ? ' on' : ''),
-      }, clickable(() => { setView('list'); setCidr(null) }, { label: '全部 C 段', expanded: cidr === null && view !== 'testing' })),
-        h('div', { className: 'rt-seg-cidr' }, '全部 C 段'),
-        h('div', { className: 'rt-seg-meta' }, segs.length + ' 个网段')))
+      }, clickable(() => { setView('list'); setCidr(null) }, { label: "All C-blocks", expanded: cidr === null && view !== 'testing' })),
+        h('div', { className: 'rt-seg-cidr' }, "All C-blocks"),
+        h('div', { className: 'rt-seg-meta' }, segs.length + " subnets")))
       /* 「当前测试」与 C 段分组同级：正在跑的扫描/探测是"看资产"的一部分，
          原来单独占一个页签，来回切太远。 */
       sideChildren.push(h('div', Object.assign({
         key: 'testing', className: 'rt-seg' + (view === 'testing' ? ' on' : ''),
-        title: '正在跑的扫描 / 探测与进度（5 秒自动刷新）',
-      }, clickable(() => { setView('testing'); setCidr(null) }, { label: '当前测试', expanded: view === 'testing' })),
+        title: "Running scans / probes and progress (auto-refreshes every 5s)",
+      }, clickable(() => { setView('testing'); setCidr(null) }, { label: "Currently testing", expanded: view === 'testing' })),
         h('div', { className: 'rt-seg-cidr', style: { display: 'flex', alignItems: 'baseline', gap: 5 } },
-          h('span', { className: 'rt-scope rt-scope-testing', title: '当前测试（既非内网也非外网）' }, '测'),
-          h('span', { style: { flex: 1 } }, '当前测试')),
-        h('div', { className: 'rt-seg-meta' }, '正在跑的扫描与探测')))
+          h('span', { className: 'rt-scope rt-scope-testing', title: "Currently testing (neither intranet nor internet)" }, "Test"),
+          h('span', { style: { flex: 1 } }, "Currently testing")),
+        h('div', { className: 'rt-seg-meta' }, "Running scans and probes")))
       /* 待评估/下一步队列：不混在 45 个 C 段里，直接给操作员一个"现在打哪 10 台"的入口。 */
       sideChildren.push(h('div', Object.assign({
         key: 'next', className: 'rt-seg' + (view === 'next' ? ' on' : ''),
-        title: '按待测状态 + 易打性 + 端口数排序，取前 10 台',
-      }, clickable(() => { setView('next'); setCidr(null) }, { label: '下一步 10 台', expanded: view === 'next' })),
+        title: "Sorted by test status + exploitability + port count, top 10 hosts",
+      }, clickable(() => { setView('next'); setCidr(null) }, { label: "Next 10 hosts", expanded: view === 'next' })),
         h('div', { className: 'rt-seg-cidr', style: { display: 'flex', alignItems: 'baseline', gap: 5 } },
-          h('span', { className: 'rt-scope rt-scope-testing', title: '待评估/待测队列' }, '下'),
-          h('span', { style: { flex: 1 } }, '下一步 10 台')),
-        h('div', { className: 'rt-seg-meta' }, '待评估 ' + ((snapshot && snapshot.tests && snapshot.tests.untested) || 0) + ' 台')))
+          h('span', { className: 'rt-scope rt-scope-testing', title: "To-assess / to-test queue" }, "Next"),
+          h('span', { style: { flex: 1 } }, "Next 10 hosts")),
+        h('div', { className: 'rt-seg-meta' }, "To assess " + ((snapshot && snapshot.tests && snapshot.tests.untested) || 0) + " hosts")))
       /* C 段按内外网分组：先外网（互联网可达，通常是入口）再内网（打进去之后才看得到） */
       const segBlock = (title, list, kind) => {
         /* 外网 / 内网两组各自可折叠（状态按靶标记住），默认展开 */
@@ -914,89 +915,89 @@ window.__ModuleLoader__.load({
         const out = [h('div', {
           key: 'h' + kind, className: 'rt-sidehead rt-sidehead-btn',
           role: 'button', tabIndex: 0, 'aria-expanded': open ? 'true' : 'false',
-          title: (open ? '收起本组' : '展开本组') + '（并切回资产列表）',
+          title: (open ? "Collapse group" : "Expand group") + " (and switches back to the asset list)",
           /* 组头既折叠也切回资产列表：停在"当前测试"视图时点外网/内网，意图一定是看资产，
              只折叠不切视图会让人以为"点了没反应"。 */
           onClick: () => { setView('list'); toggle() },
           onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setView('list'); toggle(e) } },
         },
           h('span', { className: 'rt-sec-caret' }, open ? '▾' : '▸'),
-          h('span', { className: 'rt-scope rt-scope-' + kind }, kind === 'internal' ? '内网' : '外网'),
-          h('span', null, title + ' · ' + list.length + ' 个 C 段'),
+          h('span', { className: 'rt-scope rt-scope-' + kind }, kind === 'internal' ? "Intranet" : "Internet"),
+          h('span', null, title + ' · ' + list.length + " C-blocks"),
           h('span', { className: 'rt-spacer' }),
-          h('span', { style: { fontWeight: 400 } }, list.reduce((n, x) => n + (x.assets || 0), 0) + ' 资产'))]
+          h('span', { style: { fontWeight: 400 } }, list.reduce((n, x) => n + (x.assets || 0), 0) + " assets"))]
         if (!open) return out
         for (const s of list) {
           /* 一段一行：只给 C 段 + 资产数（端口数不再占位，归属与存活放进悬浮提示） */
           out.push(h('div', Object.assign({
             key: s.cidr, className: 'rt-seg' + (cidr === s.cidr ? ' on' : ''),
-            title: (s.org || '未知归属') + ' · 存活 ' + (s.live || 0) + '/' + (s.assets || 0) + ' 台',
+            title: (s.org || "Unknown ownership") + " · Alive " + (s.live || 0) + '/' + (s.assets || 0) + " hosts",
           }, clickable(() => { setView('list'); setCidr(s.cidr) },
-            { label: '筛选 C 段 ' + s.cidr, expanded: cidr === s.cidr && view !== 'testing' })),
+            { label: "Filter C-block " + s.cidr, expanded: cidr === s.cidr && view !== 'testing' })),
             h('div', { className: 'rt-seg-cidr', style: { display: 'flex', alignItems: 'baseline', gap: 5 } },
-              h('span', { className: 'rt-scope rt-scope-' + kind }, kind === 'internal' ? '内' : '外'),
+              h('span', { className: 'rt-scope rt-scope-' + kind }, kind === 'internal' ? "Int" : "Ext"),
               h('span', { style: { flex: 1 } }, s.cidr),
               h('span', { className: 'rt-seg-meta', style: { margin: 0, whiteSpace: 'nowrap' } },
-                s.assets + ' 台'))))
+                s.assets + " hosts"))))
         }
         return out
       }
       const segExternal = segs.filter((x) => x.scope !== 'internal')
       const segInternal = segs.filter((x) => x.scope === 'internal')
-      if (segExternal.length) sideChildren.push(...segBlock('外网资产', segExternal, 'external'))
-      if (segInternal.length) sideChildren.push(...segBlock('内网资产', segInternal, 'internal'))
+      if (segExternal.length) sideChildren.push(...segBlock("Internet assets", segExternal, 'external'))
+      if (segInternal.length) sideChildren.push(...segBlock("Intranet assets", segInternal, 'internal'))
       const side = h('div', { className: 'rt-side' }, sideChildren)
 
       const toolbar = h('div', { className: 'rt-toolbar' },
         h('input', {
-          className: 'rt-input', style: { flex: '1 1 150px' }, placeholder: '搜索 IP / 域名 / 指纹（回车）',
+          className: 'rt-input', style: { flex: '1 1 150px' }, placeholder: "Search IP / domain / fingerprint (Enter)",
           value: q, onChange: (e) => setQ(e.target.value),
           onKeyDown: (e) => { if (e.key === 'Enter') setQApplied(q) },
         }),
-        h('button', { className: 'rt-btn', onClick: () => setQApplied(q) }, '搜索'),
+        h('button', { className: 'rt-btn', onClick: () => setQApplied(q) }, "Search"),
         (() => {
           const active = [service, port, prov, priority, testStatus, scope, assetState].filter(Boolean).length
           return h('button', {
             className: 'rt-btn' + (showFilters || active ? ' rt-btn-primary' : ''),
-            title: '展开更多筛选：服务 / 端口 / 来源 / 易打性 / 测试状态 / 内外网',
+            title: "More filters: service / port / source / exploitability / test status / internal-external",
             onClick: () => setShowFilters((v) => !v),
-          }, '筛选' + (active ? ' (' + active + ')' : ''))
+          }, "Filter" + (active ? ' (' + active + ')' : ''))
         })(),
         showFilters ? h('input', {
-          className: 'rt-input', style: { width: '78px' }, placeholder: '服务',
+          className: 'rt-input', style: { width: '78px' }, placeholder: "Service",
           value: service, onChange: (e) => setService(e.target.value),
         }) : null,
         showFilters ? h('input', {
-          className: 'rt-input', style: { width: '60px' }, placeholder: '端口',
+          className: 'rt-input', style: { width: '60px' }, placeholder: "Port",
           value: port, onChange: (e) => setPort(e.target.value),
         }) : null,
         showFilters ? h('select', { className: 'rt-input', value: scope, onChange: (e) => setScope(e.target.value) },
-          h('option', { value: '' }, '内外网不限'),
-          h('option', { value: 'external' }, '仅外网资产'),
-          h('option', { value: 'internal' }, '仅内网资产')) : null,
-        showFilters ? h('select', { className: 'rt-input', value: prov, onChange: (e) => setProv(e.target.value), title: '按端口来源过滤（列表已不再单列显示，详情里可见）' },
-          h('option', { value: '' }, '来源不限'),
-          h('option', { value: 'passive' }, '仅被动'),
-          h('option', { value: 'active' }, '仅主动')) : null,
+          h('option', { value: '' }, "Internal/external: any"),
+          h('option', { value: 'external' }, "Internet assets only"),
+          h('option', { value: 'internal' }, "Intranet assets only")) : null,
+        showFilters ? h('select', { className: 'rt-input', value: prov, onChange: (e) => setProv(e.target.value), title: "Filter by port source (no longer a separate column; visible in details)" },
+          h('option', { value: '' }, "Source: any"),
+          h('option', { value: 'passive' }, "Passive only"),
+          h('option', { value: 'active' }, "Active only")) : null,
         showFilters ? h('select', { className: 'rt-input', value: priority, onChange: (e) => setPriority(e.target.value) },
-          h('option', { value: '' }, '易打性不限'),
-          h('option', { value: 'high' }, '易打（高）'),
-          h('option', { value: 'medium' }, '一般（中）'),
-          h('option', { value: 'low' }, '难打（低）')) : null,
+          h('option', { value: '' }, "Exploitability: any"),
+          h('option', { value: 'high' }, "Easy (high)"),
+          h('option', { value: 'medium' }, "Moderate (medium)"),
+          h('option', { value: 'low' }, "Hard (low)")) : null,
         showFilters ? h('select', { className: 'rt-input', value: testStatus, onChange: (e) => setTestStatus(e.target.value) },
-          h('option', { value: '' }, '测试状态不限'),
-          h('option', { value: 'untested' }, '未测试'),
-          h('option', { value: 'testing' }, '测试中'),
-          h('option', { value: 'tested' }, '已测试'),
-          h('option', { value: 'blocked' }, '被封禁'),
-          h('option', { value: 'abandoned' }, '已放弃'),
-          h('option', { value: 'no_surface' }, '无攻击面')) : null,
+          h('option', { value: '' }, "Test status: any"),
+          h('option', { value: 'untested' }, "Untested"),
+          h('option', { value: 'testing' }, "Testing"),
+          h('option', { value: 'tested' }, "Tested"),
+          h('option', { value: 'blocked' }, "Blocked"),
+          h('option', { value: 'abandoned' }, "Abandoned"),
+          h('option', { value: 'no_surface' }, "No attack surface")) : null,
         h('div', { className: 'rt-spacer' }),
-        h('button', { className: 'rt-btn', title: '重新拉取快照与当前视图数据', onClick: () => { if (onRefresh) onRefresh() } }, '刷新'),
-        h('button', { className: 'rt-btn' + (view === 'next' ? ' rt-btn-primary' : ''), title: '按待测状态 + 易打性 + 端口数排序，取前 10 台', onClick: () => setView('next') }, '下一步 10 台'),
-        h('button', { className: 'rt-btn' + (view === 'list' ? ' rt-btn-primary' : ''), onClick: () => setView('list') }, '列表'),
-        h('button', { className: 'rt-btn' + (view === 'timeline' ? ' rt-btn-primary' : ''), title: '按发现时间看资产（什么时候发现、哪天收了多少）', onClick: () => setView('timeline') }, '发现时间'),
-        h('button', { className: 'rt-btn' + (view === 'domain' ? ' rt-btn-primary' : ''), onClick: () => setView('domain') }, '域名'),
+        h('button', { className: 'rt-btn', title: "Re-fetch snapshot and current view data", onClick: () => { if (onRefresh) onRefresh() } }, "Refresh"),
+        h('button', { className: 'rt-btn' + (view === 'next' ? ' rt-btn-primary' : ''), title: "Sorted by test status + exploitability + port count, top 10 hosts", onClick: () => setView('next') }, "Next 10 hosts"),
+        h('button', { className: 'rt-btn' + (view === 'list' ? ' rt-btn-primary' : ''), onClick: () => setView('list') }, "List"),
+        h('button', { className: 'rt-btn' + (view === 'timeline' ? ' rt-btn-primary' : ''), title: "View assets by discovery time (when discovered, how many collected per day)", onClick: () => setView('timeline') }, "Discovered"),
+        h('button', { className: 'rt-btn' + (view === 'domain' ? ' rt-btn-primary' : ''), onClick: () => setView('domain') }, "Domains"),
         h('button', { className: 'rt-btn' + (view === 'web' ? ' rt-btn-primary' : ''), onClick: () => setView('web') }, 'Web'))
 
       /* ── 结论行：一屏看清家底，数字点一下就是筛选 ───────────────────── */
@@ -1015,33 +1016,33 @@ window.__ModuleLoader__.load({
       const displayItems = view === 'next' ? nextTargets : state.items
       const noFilter = !testStatus && !priority && !scope && !prov && !assetState && !cidr
       const conclItem = (key, label, value, active, onClick) => h('span', Object.assign({
-        key: key, className: 'rt-concl-i' + (active ? ' on' : ''), title: '点击筛选 / 再点取消',
-      }, clickable(onClick, { label: '按「' + label + '」筛选（' + (value || 0) + '）', expanded: active })),
+        key: key, className: 'rt-concl-i' + (active ? ' on' : ''), title: "Click to filter / click again to clear",
+      }, clickable(onClick, { label: "By \"" + label + "\" filter (" + (value || 0) + ")", expanded: active })),
         h('b', null, String(value || 0)), h('span', null, label))
       const toggleTest = (v) => { setTestStatus((cur) => (cur === v ? '' : v)); setAssetState('') }
       const conclusion = h('div', { className: 'rt-concl' },
-        conclItem('all', '台资产', snapStats.assets, noFilter, () => {
+        conclItem('all', "assets", snapStats.assets, noFilter, () => {
           setTestStatus(''); setPriority(''); setScope(''); setProv(''); setAssetState(''); setCidr(null)
         }),
-        conclItem('live', '存活', snapStats.liveAssets, assetState === 'live', () => { setAssetState((v) => (v === 'live' ? '' : 'live')); setTestStatus('') }),
-        conclItem('untested', '待测', tests.untested, testStatus === 'untested', () => toggleTest('untested')),
-        conclItem('testing', '测试中', tests.testing, testStatus === 'testing', () => toggleTest('testing')),
-        conclItem('tested', '已测', tests.tested, testStatus === 'tested', () => toggleTest('tested')),
-        conclItem('giveup', '放弃', (tests.abandoned || 0) + (tests.blocked || 0), testStatus === 'abandoned,blocked', () => toggleTest('abandoned,blocked')),
+        conclItem('live', "Alive", snapStats.liveAssets, assetState === 'live', () => { setAssetState((v) => (v === 'live' ? '' : 'live')); setTestStatus('') }),
+        conclItem('untested', "To test", tests.untested, testStatus === 'untested', () => toggleTest('untested')),
+        conclItem('testing', "Testing", tests.testing, testStatus === 'testing', () => toggleTest('testing')),
+        conclItem('tested', "Tested", tests.tested, testStatus === 'tested', () => toggleTest('tested')),
+        conclItem('giveup', "Abandon", (tests.abandoned || 0) + (tests.blocked || 0), testStatus === 'abandoned,blocked', () => toggleTest('abandoned,blocked')),
         h('div', { className: 'rt-spacer' }),
         h('select', {
           className: 'rt-input', value: sort, onChange: (e) => setSort(e.target.value),
-          title: '列表排序方式',
+          title: "List sort order",
         },
-          h('option', { value: 'priority' }, '排序：易打性优先'),
-          h('option', { value: 'todo' }, '排序：待测优先'),
-          h('option', { value: 'discovered' }, '排序：最近发现优先'),
-          h('option', { value: 'ports' }, '排序：端口多优先'),
-          h('option', { value: 'ip' }, '排序：按 IP')))
+          h('option', { value: 'priority' }, "Sort: exploitability first"),
+          h('option', { value: 'todo' }, "Sort: to-test first"),
+          h('option', { value: 'discovered' }, "Sort: recently discovered first"),
+          h('option', { value: 'ports' }, "Sort: most ports first"),
+          h('option', { value: 'ip' }, "Sort: by IP")))
 
       const head = h('div', { className: 'rt-row head' },
-        h('span', null, 'IP'), h('span', null, '易打'), h('span', null, '测试状态'),
-        h('span', null, '开放端口 / 服务'), h('span', null, '指纹'))
+        h('span', null, 'IP'), h('span', null, "Easy"), h('span', null, "Test status"),
+        h('span', null, "Open ports / services"), h('span', null, "Fingerprint"))
 
       const rowNodes = []
       for (const it of displayItems) {
@@ -1053,13 +1054,13 @@ window.__ModuleLoader__.load({
         const morePorts = openPorts.length > 3 ? ' +' + (openPorts.length - 3) : ''
         rowNodes.push(h('div', Object.assign({
           key: 'r' + it.id, className: 'rt-row',
-        }, clickable(() => toggleRow(it.id), { label: '展开资产 ' + it.ip, expanded: openId === it.id })),
+        }, clickable(() => toggleRow(it.id), { label: "Expand asset " + it.ip, expanded: openId === it.id })),
           h('span', { className: 'rt-mono', style: { display: 'flex', alignItems: 'baseline', gap: 4, flexWrap: 'wrap' } },
             h('span', {
               className: 'rt-scope rt-scope-' + (it.scope === 'internal' ? 'internal' : 'external'),
-            }, it.scope === 'internal' ? '内' : '外'),
+            }, it.scope === 'internal' ? "Int" : "Ext"),
             h('span', {
-              title: it.state === 'live' ? '存活' : String(it.state),
+              title: it.state === 'live' ? "Alive" : String(it.state),
               style: {
                 width: 7, height: 7, borderRadius: '50%', flex: 'none', marginTop: 4,
                 background: it.state === 'live' ? '#10b981' : '#94a3b8',
@@ -1070,12 +1071,12 @@ window.__ModuleLoader__.load({
               it.primary_name ? h('span', { className: 'rt-asset-domain' }, it.primary_name) : null,
               h('span', {
                 className: 'rt-asset-time',
-                title: '发现时间：' + (it.discovered_at ? fmt(it.discovered_at) : '未记录')
-                  + (it.last_seen ? '\n最近采集：' + fmt(it.last_seen) : ''),
-              }, it.discovered_at ? fmtShort(it.discovered_at) : '发现时间未知'))),
+                title: "Discovered:" + (it.discovered_at ? fmt(it.discovered_at) : "Not recorded")
+                  + (it.last_seen ? "\nLast collected:" + fmt(it.last_seen) : ''),
+              }, it.discovered_at ? fmtShort(it.discovered_at) : "Discovery time unknown"))),
           h('span', null, h(PriTag, { p: it.priority, title: it.potential || '' })),
           h('span', null, h(TestTag, { s: it.test_status }),
-            it.blocked_count ? h('span', { className: 'rt-tag', style: { color: '#ef4444', borderColor: '#ef444455', marginLeft: 4 } }, '封' + it.blocked_count) : null),
+            it.blocked_count ? h('span', { className: 'rt-tag', style: { color: '#ef4444', borderColor: '#ef444455', marginLeft: 4 } }, "Blocked" + it.blocked_count) : null),
           h('span', { title: portText }, (shownPorts || '—') + morePorts),
           h('span', { title: fpText }, fpText.length > 30 ? fpText.slice(0, 30) + '…' : fpText)))
 
@@ -1089,7 +1090,7 @@ window.__ModuleLoader__.load({
             if (p.state !== 'open') continue
             portRows.push(h('div', { key: 'p' + p.port, className: 'rt-port-row' },
               h('span', { className: 'rt-mono rt-port-num' }, p.port + '/' + p.proto),
-              h('span', { className: 'rt-port-svc' }, [p.service, p.product, p.version].filter(Boolean).join(' ') || '未知服务'),
+              h('span', { className: 'rt-port-svc' }, [p.service, p.product, p.version].filter(Boolean).join(' ') || "Unknown service"),
               p.url
                 ? h('a', { className: 'rt-link rt-port-url', href: p.url, target: '_blank', rel: 'noreferrer', title: p.url }, p.title || p.url)
                 : h('span', { className: 'rt-summary-muted' }, '—'),
@@ -1106,7 +1107,7 @@ window.__ModuleLoader__.load({
             obsRows.push(h('div', { key: 'o' + (o.attr || '') + (o.value || '') + (o.collected_at || ''), className: 'rt-obs-row' },
               h('span', { className: 'rt-obs-attr' }, o.attr || '—'),
               h('span', { className: 'rt-obs-val' }, o.value || '—'),
-              h('span', { className: 'rt-summary-muted' }, (o.tool || '未知工具') + ' · ' + fmt(o.collected_at)),
+              h('span', { className: 'rt-summary-muted' }, (o.tool || "Unknown tool") + ' · ' + fmt(o.collected_at)),
               h(ProvTag, { p: o.provenance })))
           }
         }
@@ -1114,56 +1115,56 @@ window.__ModuleLoader__.load({
         const all = showAll === it.id
         const noteLines = d && d.test_notes ? d.test_notes.split('\n').filter(Boolean) : []
         const inner = d ? h('div', null,
-              h(MetaBlock, { title: '概览', rows: [
-                ['资产', h('span', { className: 'rt-mono' }, d.ip), d.primary_name ? h('span', { className: 'rt-muted' }, ' · ' + d.primary_name) : null],
-                ['范围', (d.scope === 'internal' ? '内网' : '外网') + (d.segment_cidr ? ' · ' + d.segment_cidr : '')],
-                ['状态', h('span', { className: 'rt-tag rt-tag-' + (d.state === 'live' ? 'live' : 'dead') }, d.state === 'live' ? '存活' : String(d.state || '未知'))],
-                ['评估', h(PriTag, { p: d.priority }), h('span', { className: 'rt-muted' }, ' ' + (d.potential || '未评估'))],
-                ['测试', h(TestTag, { s: d.test_status }),
+              h(MetaBlock, { title: "Overview", rows: [
+                ["Assets", h('span', { className: 'rt-mono' }, d.ip), d.primary_name ? h('span', { className: 'rt-muted' }, ' · ' + d.primary_name) : null],
+                ["Range", (d.scope === 'internal' ? "Intranet" : "Internet") + (d.segment_cidr ? ' · ' + d.segment_cidr : '')],
+                ["Status", h('span', { className: 'rt-tag rt-tag-' + (d.state === 'live' ? 'live' : 'dead') }, d.state === 'live' ? "Alive" : String(d.state || "Unknown"))],
+                ["Assess", h(PriTag, { p: d.priority }), h('span', { className: 'rt-muted' }, ' ' + (d.potential || "Not assessed"))],
+                ["Test", h(TestTag, { s: d.test_status }),
                   h('span', { className: 'rt-muted' },
-                    ' · ' + (d.test_updated_at ? fmt(d.test_updated_at) : '未测过')
+                    ' · ' + (d.test_updated_at ? fmt(d.test_updated_at) : "Never tested")
                     + (d.test_updated_by ? ' · ' + d.test_updated_by : '')
-                    + (d.blocked_count ? ' · 被封 ' + d.blocked_count + ' 次' : ''))],
-                ['攻击面', d.test_surface || '未记录'],
-                ['关联', '端口 ' + (d.ports || []).filter((x) => x.state === 'open').length
-                  + ' · 指纹 ' + (d.fingerprints || []).length
-                  + ' · 采集 ' + (d.observations || []).length
+                    + (d.blocked_count ? " · Blocked " + d.blocked_count + " times" : ''))],
+                ["Attack surface", d.test_surface || "Not recorded"],
+                ["Linked", "Port " + (d.ports || []).filter((x) => x.state === 'open').length
+                  + " · Fingerprint " + (d.fingerprints || []).length
+                  + " · Collected " + (d.observations || []).length
                   + (d.webshells ? ' · WebShell ' + d.webshells : '')],
               ] }),
-              h(MetaBlock, { title: '服务摘要', children: portRows.length
+              h(MetaBlock, { title: "Service summary", children: portRows.length
                 ? h('div', null, portRows.slice(0, all ? portRows.length : 3),
                     !all && portRows.length > 3
-                      ? h('div', { className: 'rt-summary-muted' }, '另有 ' + (portRows.length - 3) + ' 个开放端口，展开全部查看')
+                      ? h('div', { className: 'rt-summary-muted' }, "Plus " + (portRows.length - 3) + " open ports, expand all to view")
                       : null)
-                : h('div', { className: 'rt-summary-muted' }, '无开放端口') }),
-              h(MetaBlock, { title: '指纹摘要', children: fpRows.length
+                : h('div', { className: 'rt-summary-muted' }, "No open ports") }),
+              h(MetaBlock, { title: "Fingerprint summary", children: fpRows.length
                 ? h('div', null, fpRows.slice(0, all ? fpRows.length : 2),
                     !all && fpRows.length > 2
-                      ? h('div', { className: 'rt-summary-muted' }, '另有 ' + (fpRows.length - 2) + ' 条指纹')
+                      ? h('div', { className: 'rt-summary-muted' }, "Plus " + (fpRows.length - 2) + " fingerprints")
                       : null)
-                : h('div', { className: 'rt-summary-muted' }, '暂无指纹') }),
+                : h('div', { className: 'rt-summary-muted' }, "No fingerprints yet") }),
               all ? h('div', null,
-                h(MetaBlock, { title: '时间与来源', rows: [
-                  ['发现时间', fmt(d.discovered_at)],
-                  ['最近采集', fmt(d.last_seen)],
-                  ['数据源首见', fmt(d.first_seen)],
-                  ['主机名', (d.names || []).map((n) => n.name).join(', ') || '—'],
-                  ['采集统计', '被动端口 ' + (d.passive || 0) + ' · 主动端口 ' + (d.active || 0)],
+                h(MetaBlock, { title: "Time & source", rows: [
+                  ["Discovered", fmt(d.discovered_at)],
+                  ["Last collected", fmt(d.last_seen)],
+                  ["First seen in data source", fmt(d.first_seen)],
+                  ["Hostname", (d.names || []).map((n) => n.name).join(', ') || '—'],
+                  ["Collection stats", "Passive ports " + (d.passive || 0) + " · Active ports " + (d.active || 0)],
                 ] }),
-                h(MetaBlock, { title: '评估依据', rows: [
-                  ['易打性', (d.priority || '未评估') + (d.assessed_at ? ' · ' + fmt(d.assessed_at) : '')],
-                  ['预期', d.potential || '—'],
-                  ['依据', d.assess_reason || '—'],
+                h(MetaBlock, { title: "Assessment basis", rows: [
+                  ["Exploitability", (d.priority || "Not assessed") + (d.assessed_at ? ' · ' + fmt(d.assessed_at) : '')],
+                  ["Expected", d.potential || '—'],
+                  ["Basis", d.assess_reason || '—'],
                 ] }),
-                h(MetaBlock, { title: '开放端口 / 服务', children: portRows.length ? h('div', null, portRows) : h('div', { className: 'rt-summary-muted' }, '—') }),
-                h(MetaBlock, { title: '指纹', children: fpRows.length ? h('div', null, fpRows) : h('div', { className: 'rt-summary-muted' }, '—') }),
-                h(MetaBlock, { title: '采集溯源（最近 8 条）', children: obsRows.length ? h('div', null, obsRows) : h('div', { className: 'rt-summary-muted' }, '—') }),
-                noteLines.length ? h(MetaBlock, { title: '测试记录（' + noteLines.length + ' 条）', children: h(RawFold, { label: '展开测试记录', text: noteLines.join('\n') }) }) : null
+                h(MetaBlock, { title: "Open ports / services", children: portRows.length ? h('div', null, portRows) : h('div', { className: 'rt-summary-muted' }, '—') }),
+                h(MetaBlock, { title: "Fingerprint", children: fpRows.length ? h('div', null, fpRows) : h('div', { className: 'rt-summary-muted' }, '—') }),
+                h(MetaBlock, { title: "Collection trace (last 8)", children: obsRows.length ? h('div', null, obsRows) : h('div', { className: 'rt-summary-muted' }, '—') }),
+                noteLines.length ? h(MetaBlock, { title: "Test records (" + noteLines.length + " entries)", children: h(RawFold, { label: "Expand test records", text: noteLines.join('\n') }) }) : null
               ) : null,
               h('span', Object.assign({ className: 'rt-more' },
-                clickable(() => setShowAll(all ? null : it.id), { label: all ? '收起资产详情' : '展开资产详情', expanded: all })),
-                all ? '收起全部 ▲' : '展开全部（端口 · 指纹 · 溯源 · 测试记录）▼'))
-          : h('div', null, '加载中…')
+                clickable(() => setShowAll(all ? null : it.id), { label: all ? "Collapse asset details" : "Expand asset details", expanded: all })),
+                all ? "Collapse all ▲" : "Expand all (ports · fingerprints · traceability · test records) ▼"))
+          : h('div', null, "Loading…")
         rowNodes.push(h('div', {
           key: 'd' + it.id, className: 'rt-row',
           style: { cursor: 'default', gridTemplateColumns: '1fr' },
@@ -1173,21 +1174,21 @@ window.__ModuleLoader__.load({
       const listPane = h('div', { className: 'rt-table' },
         view === 'next'
           ? h('div', { className: 'rt-section', style: { padding: '8px 10px 4px' } },
-              '下一步 10 台 · 按待测状态 → 易打性 → 端口数排序（只列未测/测试中）')
+              "Next 10 hosts · sorted by test status → exploitability → port count (only untested/testing)")
           : null,
         head, rowNodes,
         !state.loading && !displayItems.length
-          ? h('div', { className: 'rt-empty' }, view === 'next' ? '没有待测资产了：都已测过或已放弃。' : '没有匹配的资产')
+          ? h('div', { className: 'rt-empty' }, view === 'next' ? "No assets left to test: all have been tested or abandoned." : "No matching assets")
           : null)
 
       /* 域名维度：域名 → 关联资产 */
       const domainPane = h('div', { className: 'rt-table' },
-        domains === null ? h('div', { className: 'rt-empty' }, '加载中…')
+        domains === null ? h('div', { className: 'rt-empty' }, "Loading…")
           : domains.length
           ? domains.map((g) => h('div', { key: g.domain },
               h('div', { className: 'rt-section', style: { padding: '8px 10px 4px' } },
                 h('a', { className: 'rt-link', href: 'http://' + g.domain, target: '_blank', rel: 'noreferrer' }, g.domain),
-                h('span', { className: 'rt-tag', style: { marginLeft: 8 } }, g.count + ' 个资产')),
+                h('span', { className: 'rt-tag', style: { marginLeft: 8 } }, g.count + " assets")),
               g.assets.map((a) => h('div', {
                 key: String(g.domain) + '\u0000' + a.id + '\u0000' + a.ip, className: 'rt-row',
                 style: { gridTemplateColumns: '150px 130px 70px 1fr', cursor: 'pointer' },
@@ -1195,14 +1196,14 @@ window.__ModuleLoader__.load({
               },
                 h('span', { className: 'rt-mono' }, a.ip),
                 h('span', { className: 'rt-mono' }, a.segment),
-                h('span', null, h('span', { className: 'rt-tag rt-tag-' + (a.state === 'live' ? 'live' : 'dead') }, a.state === 'live' ? '存活' : a.state)),
+                h('span', null, h('span', { className: 'rt-tag rt-tag-' + (a.state === 'live' ? 'live' : 'dead') }, a.state === 'live' ? "Alive" : a.state)),
                 h('span', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' } }, (a.names || []).join(', '))))))
-          : h('div', { className: 'rt-empty' }, cidr ? '该 C 段下暂无域名（切换到「全部 C 段」看全量）' : '暂无域名数据（信息收集阶段会写入域名）'))
+          : h('div', { className: 'rt-empty' }, cidr ? "No domains in this C-block yet (switch to \"All C-blocks\" to see everything)" : "No domain data yet (domains are written during recon)"))
 
       /* Web 资产：标题 + 可直接点击的 URL */
       const webPane = h('div', { className: 'rt-table' },
         h('div', { className: 'rt-row head', style: { gridTemplateColumns: '1.6fr 1.2fr 130px 110px' } },
-          h('span', null, 'URL（可点击）'), h('span', null, '标题'), h('span', null, '资产'), h('span', null, '服务')),
+          h('span', null, "URL (clickable)"), h('span', null, "Title"), h('span', null, "Assets"), h('span', null, "Service")),
         (web || []).map((w) => {
           const url = w.url || ('http' + (w.port === 443 || w.port === 8443 || w.port === 9443 ? 's' : '') + '://' + w.ip + (w.port === 80 || w.port === 443 ? '' : ':' + w.port))
           return h('div', {
@@ -1214,8 +1215,8 @@ window.__ModuleLoader__.load({
             h('span', { className: 'rt-mono' }, w.ip + ' · ' + w.segment_cidr),
             h('span', { style: { fontSize: 11 } }, [w.service, w.product, w.version].filter(Boolean).join(' ')))
         }),
-        web === null ? h('div', { className: 'rt-empty' }, '加载中…')
-          : (!web.length ? h('div', { className: 'rt-empty' }, cidr ? '该 C 段下暂无 Web 资产' : '暂无 Web 资产（HTTP 探测后会写入 URL 与标题）') : null))
+        web === null ? h('div', { className: 'rt-empty' }, "Loading…")
+          : (!web.length ? h('div', { className: 'rt-empty' }, cidr ? "No web assets in this C-block yet" : "No web assets yet (URL and title are written after HTTP probing)") : null))
 
 
       let pane = listPane
@@ -1250,45 +1251,45 @@ window.__ModuleLoader__.load({
         if (!eng) return
         setData(null)
         api({ op: 'discoveryTimeline', engagement: eng, limit: 200 })
-          .then((r) => { if (!r || r.ok === false) setErr((r && r.error) || '加载失败'); else { setErr(null); setData(r) } },
+          .then((r) => { if (!r || r.ok === false) setErr((r && r.error) || "Load failed"); else { setErr(null); setData(r) } },
             (e) => setErr(String((e && e.message) || e)))
       }, [eng, refreshKey])
       if (err) return h('div', { className: 'rt-pane' }, h('div', { className: 'rt-err' }, err))
-      if (!data) return h('div', { className: 'rt-empty' }, '加载中…')
+      if (!data) return h('div', { className: 'rt-empty' }, "Loading…")
       const recent = (data.recent || []).filter((a) => day === '' || String(a.discovered_at || '').slice(0, 10) === day)
       return h('div', { className: 'rt-pane', style: { flex: 1, minHeight: 0 } },
         h('div', { className: 'rt-card' },
-          h('h4', null, '资产发现时间线'),
+          h('h4', null, "Asset discovery timeline"),
           h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)' } },
-            '共 ' + ((data.span && data.span.total) || 0) + ' 台 · 最早 '
+            "Total " + ((data.span && data.span.total) || 0) + " hosts · earliest "
             + (data.span && data.span.first ? fmt(data.span.first) : '—')
-            + ' · 最近 ' + (data.span && data.span.last ? fmt(data.span.last) : '—')
-            + '（发现时间 = 第一次进入资产库的时刻；重复采集只刷新"最近采集"）')),
-        (data.days || []).length === 0 ? h('div', { className: 'rt-empty' }, '还没有资产。') : null,
+            + " · Last " + (data.span && data.span.last ? fmt(data.span.last) : '—')
+            + " (discovery time = when it first entered the asset DB; repeat collection only refreshes \"last collected\")")),
+        (data.days || []).length === 0 ? h('div', { className: 'rt-empty' }, "No assets yet.") : null,
         h('div', { className: 'rt-card' },
-          h('h4', null, '按天统计', day
+          h('h4', null, "Daily stats", day
             ? h('span', Object.assign({ className: 'rt-tag', style: { marginLeft: 6, cursor: 'pointer' } },
-                clickable(() => setDay(''), { label: '清除按天筛选：' + day })), '清除筛选：' + day)
+                clickable(() => setDay(''), { label: "Clear daily filter:" + day })), "Clear filter:" + day)
             : null),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
             (data.days || []).map((d) => h('div', Object.assign({
               key: d.day, className: 'rt-seg' + (day === d.day ? ' on' : ''), style: { marginBottom: 0, cursor: 'pointer' },
-              title: d.day + '：新增 ' + d.assets + ' 台（内网 ' + d.internal + ' / 外网 ' + d.external + '）',
+              title: d.day + ": new " + d.assets + " hosts (intranet " + d.internal + " / internet " + d.external + ")",
             }, clickable(() => setDay(day === d.day ? '' : d.day),
-              { label: '筛选 ' + d.day + ' 发现的资产', expanded: day === d.day })),
+              { label: "Filter " + d.day + " discovered assets", expanded: day === d.day })),
               h('div', { className: 'rt-seg-cidr' }, d.day),
-              h('div', { className: 'rt-seg-meta' }, d.assets + ' 台 · 内 ' + d.internal + ' / 外 ' + d.external))))),
+              h('div', { className: 'rt-seg-meta' }, d.assets + " hosts · internal " + d.internal + " / external " + d.external))))),
         h('div', { className: 'rt-card' },
-          h('h4', null, day ? day + ' 发现的资产（' + recent.length + '）' : '最近发现的资产（' + recent.length + '）'),
-          recent.length === 0 ? h('div', { className: 'rt-empty' }, '这一天没有新增资产。') : null,
+          h('h4', null, day ? day + " discovered assets (" + recent.length + ")" : "Recently discovered assets (" + recent.length + ")"),
+          recent.length === 0 ? h('div', { className: 'rt-empty' }, "No new assets on this day.") : null,
           recent.map((a) => h('div', { key: a.id, className: 'rt-kv' },
             h('b', { className: 'rt-mono', style: { minWidth: 110 } },
               h('span', { className: 'rt-scope rt-scope-' + (a.scope === 'internal' ? 'internal' : 'external'), style: { marginRight: 4 } },
-                a.scope === 'internal' ? '内' : '外'),
+                a.scope === 'internal' ? "Int" : "Ext"),
               a.ip),
             h('span', { style: { minWidth: 132, fontSize: 11.5, color: 'var(--dsw-alias-label-secondary)' } },
-              a.discovered_at ? fmt(a.discovered_at) : '时间未知'),
-            h('span', { style: { flex: 1 } }, (a.primary_name || '—') + (a.open_ports ? ' · ' + a.open_ports + ' 端口' : '')),
+              a.discovered_at ? fmt(a.discovered_at) : "Time unknown"),
+            h('span', { style: { flex: 1 } }, (a.primary_name || '—') + (a.open_ports ? ' · ' + a.open_ports + " ports" : '')),
             h(PriTag, { p: a.priority })))))
     }
 
@@ -1308,7 +1309,7 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         if (!eng) return
         api({ op: 'prompts', engagement: eng }).then((r) => {
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '读取失败' }); return }
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Failed to read" }); return }
           setRoles(r.roles || [])
           if (r.roles && r.roles.length) setActive((cur) => cur || r.roles[0].role)
         }, (e) => setMsg({ err: String((e && e.message) || e) }))
@@ -1324,11 +1325,11 @@ window.__ModuleLoader__.load({
         setMsg(null)
         api({ op: 'savePrompt', engagement: eng, role: active, content: draft }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '保存失败' }); return }
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Save failed" }); return }
           setRoles((list) => list.map((x) => (x.role === active
             ? Object.assign({}, x, { content: draft, updated_at: new Date().toISOString() })
             : x)))
-          setMsg({ ok: '已保存' })
+          setMsg({ ok: "Saved" })
         }, (e) => { setBusy(false); setMsg({ err: String((e && e.message) || e) }) })
       }
 
@@ -1337,8 +1338,8 @@ window.__ModuleLoader__.load({
         setBusy(true); setMsg(null)
         api({ op: 'resetPrompts', engagement: eng, role: all ? undefined : active }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '恢复失败' }); return }
-          setMsg({ ok: '已恢复内置默认：' + (r.reset || []).join('、') })
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Restore failed" }); return }
+          setMsg({ ok: "Restored built-in default:" + (r.reset || []).join(", ") })
           api({ op: 'prompts', engagement: eng }).then((rr) => {
             if (rr && rr.ok) {
               setRoles(rr.roles || [])
@@ -1353,52 +1354,52 @@ window.__ModuleLoader__.load({
       const items = roles.map((r) => h('div', Object.assign({
         key: r.role, className: 'rt-item' + (active === r.role ? ' on' : ''),
       }, clickable(() => { setActive(r.role); setMsg(null) },
-        { label: '查看「' + r.title + '」提示词', expanded: active === r.role })),
+        { label: "View \"" + r.title + "\" prompt", expanded: active === r.role })),
         h('div', { className: 'rt-item-name' }, r.title),
-        h('div', { className: 'rt-item-desc' }, (r.stale ? '旧版 · ' : '') + ((r.content || '').replace(/[#*`]/g, '').slice(0, 60) || '（空）'))))
+        h('div', { className: 'rt-item-desc' }, (r.stale ? "Legacy · " : '') + ((r.content || '').replace(/[#*`]/g, '').slice(0, 60) || "(empty)"))))
 
       return h('div', { className: 'rt-split' },
         h('div', { className: 'rt-list' }, items),
         h('div', { className: 'rt-main' },
           h('div', { className: 'rt-toolbar' },
-            h('span', { style: { fontWeight: 600 } }, cur ? cur.title : '提示词'),
-            h('span', { className: 'rt-tag' }, '更新 ' + fmt(cur && cur.updated_at)),
-            cur && cur.stale ? h('span', { className: 'rt-tag rt-tag-active' }, '旧版提示词') : null,
+            h('span', { style: { fontWeight: 600 } }, cur ? cur.title : "Prompts"),
+            h('span', { className: 'rt-tag' }, "Update " + fmt(cur && cur.updated_at)),
+            cur && cur.stale ? h('span', { className: 'rt-tag rt-tag-active' }, "Legacy prompt") : null,
             h('div', { className: 'rt-spacer' }),
             h('button', {
               className: 'rt-btn', disabled: busy,
-              title: preview ? '切换到 Markdown 源文编辑' : '预览渲染后的提示词',
+              title: preview ? "Switch to Markdown source editing" : "Preview the rendered prompt",
               onClick: () => setPreview((v) => !v),
-            }, preview ? '编辑' : '预览'),
+            }, preview ? "Edit" : "Preview"),
             h('button', {
-              className: 'rt-btn', disabled: busy || !active, title: '把当前角色恢复成内置最新版提示词',
+              className: 'rt-btn', disabled: busy || !active, title: "Restore the current role to the latest built-in prompt",
               onClick: () => reset(false),
-            }, '恢复默认为当前'),
+            }, "Restore default as current"),
             h('button', {
-              className: 'rt-btn', disabled: busy, title: '全部角色恢复成内置最新版提示词',
+              className: 'rt-btn', disabled: busy, title: "Reset all roles to the latest built-in prompts",
               onClick: () => reset(true),
-            }, '全部恢复默认'),
-            h('button', { className: 'rt-btn rt-btn-primary', disabled: busy || !active, onClick: save }, busy ? '保存中…' : '保存')),
+            }, "Reset all to default"),
+            h('button', { className: 'rt-btn rt-btn-primary', disabled: busy || !active, onClick: save }, busy ? "Saving…" : "Save")),
           msg ? h('div', { className: msg.err ? 'rt-err' : 'rt-foot' }, msg.err || msg.ok) : null,
           h('div', { className: 'rt-pane' },
             preview
               ? h(Markdown, {
-                  className: 'rt-markdown rt-prompt-preview', text: draft || '（空）',
+                  className: 'rt-markdown rt-prompt-preview', text: draft || "(empty)",
                   style: { border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 6, maxHeight: '48vh' },
                 })
               : h('textarea', {
                   className: 'rt-textarea', value: draft, spellCheck: false,
                   onChange: (e) => setDraft(e.target.value),
-                  placeholder: '该角色的系统提示词（Markdown）',
+                  placeholder: "This role's system prompt (Markdown)",
                 }),
             h('div', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)', marginTop: 6 } },
               preview
                 ? (cur && cur.planner
-                    ? '主会话实际使用预设里的 persona；这里的 plan 文本只作人设参考，不会自动注入。'
-                    : '当前是渲染预览。点「编辑」修改 Markdown 源文；保存后写入 agents/' + (active || 'role') + '.md，主会话派活时用 redteam_role_prompt 读取并写入子任务描述。')
+                    ? "The main session actually uses the persona in the preset; the plan text here is only a persona reference and is not auto-injected."
+                    : "This is a rendered preview. Click \"Edit\" to modify the Markdown source; saving writes to agents/" + (active || 'role') + ".md; when the main session dispatches work, read it with redteam_role_prompt and write it into the subtask description.")
                 : (cur && cur.planner
-                    ? '正在编辑主会话参考文本；它不会自动进入系统提示（主会话用预设 persona）。'
-                    : '正在编辑 Markdown 源文。点「预览」看渲染效果；保存后写入 agents/' + (active || 'role') + '.md，主会话派活时用 redteam_role_prompt 读取并写入子任务描述。')))))
+                    ? "Editing the main session reference text; it does not automatically enter the system prompt (the main session uses the preset persona)."
+                    : "Editing the Markdown source. Click \"Preview\" to see the rendered result; saving writes to agents/" + (active || 'role') + ".md; when the main session dispatches work, read it with redteam_role_prompt and write it into the subtask description.")))))
     }
 
     /* ---------------------------------------------------------- 技能库（DSH 原生） */
@@ -1421,7 +1422,7 @@ window.__ModuleLoader__.load({
         setBusy(true)
         api({ op: 'skillCatalog', refresh: force === true }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setErr((r && r.error) || '读取失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Failed to read"); return }
           setErr(null)
           setMeta(r || {})
           setItems(r.items || [])
@@ -1435,20 +1436,20 @@ window.__ModuleLoader__.load({
         setDetail(null)
         api({ op: 'skillRead', name: name }).then((r) => {
           if (r && r.ok) setDetail(r)
-          else setErr((r && r.error) || '读取失败')
+          else setErr((r && r.error) || "Failed to read")
         }, (e) => setErr(String((e && e.message) || e)))
       }
 
       const needle = q.trim().toLowerCase()
       /* 只把"有分类"的红队技能算进红队视图；DSH 自带的通用技能（未分类）默认不混进来。 */
-      const redteamCount = items.filter((s) => (s.category || '未分类') !== '未分类').length
-      const scoped = redteamOnly ? items.filter((s) => (s.category || '未分类') !== '未分类') : items
-      const cats = Array.from(new Set(scoped.map((s) => s.category || '未分类')))
+      const redteamCount = items.filter((s) => (s.category || "Uncategorized") !== "Uncategorized").length
+      const scoped = redteamOnly ? items.filter((s) => (s.category || "Uncategorized") !== "Uncategorized") : items
+      const cats = Array.from(new Set(scoped.map((s) => s.category || "Uncategorized")))
       const effectiveCat = cats.includes(cat) ? cat : ''
       let filtered = needle
         ? scoped.filter((s) => (s.name + ' ' + s.description + ' ' + s.whenToUse + ' ' + (s.category || '')).toLowerCase().indexOf(needle) >= 0)
         : scoped
-      if (effectiveCat) filtered = filtered.filter((s) => (s.category || '未分类') === effectiveCat)
+      if (effectiveCat) filtered = filtered.filter((s) => (s.category || "Uncategorized") === effectiveCat)
       if (srcOnly) filtered = filtered.filter((s) => s.fromPlugin === true)
       if (brokenOnly) filtered = filtered.filter((s) => s.availability === 'broken' || s.availability === 'unknown')
       /* 目录聚合：一眼看出"这么多技能是哪来的"（本项目/别的插件/自带根…） */
@@ -1462,20 +1463,20 @@ window.__ModuleLoader__.load({
         key: s.name,
         className: 'rt-skill-row' + (active === s.name ? ' on' : '') + (s.availability === 'broken' ? ' broken' : ''),
         title: s.name + (s.description ? ' — ' + s.description : ''),
-      }, clickable(() => open(s.name), { label: '查看技能 ' + s.name, expanded: active === s.name })),
+      }, clickable(() => open(s.name), { label: "View skill " + s.name, expanded: active === s.name })),
         h('span', {
           className: 'rt-avail rt-avail-' + (s.availability || 'unknown'),
           title: (s.availability === 'available'
-            ? '可用：正文能加载，必需的环境变量/本机路径/基础设施都在'
-            : (s.issues || []).map((x) => x.detail + (x.fix ? '\n  修复：' + x.fix : '')).join('\n')
-              || (s.problems || []).join('\n') || '未知'),
-        }, s.availability === 'available' ? '可用' : s.availability === 'broken' ? '不可用' : '未知'),
+            ? "Available: body loads and all required env vars/local paths/infrastructure are present"
+            : (s.issues || []).map((x) => x.detail + (x.fix ? "\n  Fix:" + x.fix : '')).join('\n')
+              || (s.problems || []).join('\n') || "Unknown"),
+        }, s.availability === 'available' ? "Available" : s.availability === 'broken' ? "Unavailable" : "Unknown"),
         h('div', { className: 'rt-skill-main' },
           h('div', { className: 'rt-skill-name' }, s.name,
-            s.modelInvocable === false ? h('span', { className: 'rt-tag', style: { marginLeft: 5 } }, '仅人工') : null),
-          h('div', { className: 'rt-skill-desc' }, s.description || '（无描述）')),
-        h('span', { className: 'rt-tag' }, s.category || '未分类'),
-        h('span', { className: 'rt-tag' }, s.fromPlugin ? '插件' : '用户'),
+            s.modelInvocable === false ? h('span', { className: 'rt-tag', style: { marginLeft: 5 } }, "Manual only") : null),
+          h('div', { className: 'rt-skill-desc' }, s.description || " (no description)")),
+        h('span', { className: 'rt-tag' }, s.category || "Uncategorized"),
+        h('span', { className: 'rt-tag' }, s.fromPlugin ? "Plugin" : "User"),
         (s.problems || []).length > 0 && s.availability !== 'available'
           ? h('span', { className: 'rt-avail rt-avail-broken', title: String((s.issues && s.issues[0] && s.issues[0].detail) || s.problems[0]) }, '!')
           : null))
@@ -1484,112 +1485,112 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rt-list' },
           h('input', {
             className: 'rt-input', style: { width: '100%', marginBottom: 8, boxSizing: 'border-box' },
-            placeholder: '过滤技能', value: q, onChange: (e) => setQ(e.target.value),
+            placeholder: "Filter skills", value: q, onChange: (e) => setQ(e.target.value),
           }),
           h('select', {
             className: 'rt-input', style: { width: '100%', marginBottom: 8, boxSizing: 'border-box' },
             value: effectiveCat, onChange: (e) => setCat(e.target.value),
           },
-            h('option', { value: '' }, '全部分类（' + scoped.length + '）'),
+            h('option', { value: '' }, "All categories (" + scoped.length + ")"),
             cats.map((c) => h('option', { key: c, value: c },
-              c + '（' + scoped.filter((s) => (s.category || '未分类') === c).length + '）'))),
+              c + "(" + scoped.filter((s) => (s.category || "Uncategorized") === c).length + ")"))),
           h('label', { className: 'rt-kb-check', style: { display: 'flex', margin: '0 0 6px' } },
             h('input', { type: 'checkbox', checked: redteamOnly, onChange: (e) => setRedteamOnly(e.target.checked) }),
-            '只看红队技能（' + redteamCount + ' 个，隐藏 DSH 通用）'),
+            "Show only red-team skills (" + redteamCount + ", excluding generic DSH ones)"),
           h('label', { className: 'rt-kb-check', style: { display: 'flex', margin: '0 0 6px' } },
             h('input', { type: 'checkbox', checked: srcOnly, onChange: (e) => setSrcOnly(e.target.checked) }),
-            '只看本插件自带（' + (meta.fromPlugin || 0) + ' 个）'),
+            "Show only bundled with this plugin (" + (meta.fromPlugin || 0) + ")"),
           availSummary && (availSummary.broken > 0 || availSummary.unknown > 0)
             ? h('label', {
                 className: 'rt-kb-check', style: { display: 'flex', margin: '0 0 8px' },
-                title: '只看不可用（缺 key / 缺本机路径 / 基础设施还是占位符）或判不了可用性的技能',
+                title: "Show only unavailable skills (missing key / missing local path / infrastructure still a placeholder) or those whose availability can't be determined",
               },
                 h('input', { type: 'checkbox', checked: brokenOnly, onChange: (e) => setBrokenOnly(e.target.checked) }),
-                '只看不可用/未知（' + ((availSummary.broken || 0) + (availSummary.unknown || 0)) + ' 个）')
+                "Show only unavailable/unknown (" + ((availSummary.broken || 0) + (availSummary.unknown || 0)) + ")")
             : null,
           availSummary
             ? h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 6 } },
-                h('span', { className: 'rt-avail rt-avail-available' }, '可用 ' + (availSummary.available || 0)),
-                availSummary.broken > 0 ? h('span', { className: 'rt-avail rt-avail-broken' }, '不可用 ' + availSummary.broken) : null,
-                availSummary.unknown > 0 ? h('span', { className: 'rt-avail rt-avail-unknown' }, '未知 ' + availSummary.unknown) : null,
+                h('span', { className: 'rt-avail rt-avail-available' }, "Available " + (availSummary.available || 0)),
+                availSummary.broken > 0 ? h('span', { className: 'rt-avail rt-avail-broken' }, "Unavailable " + availSummary.broken) : null,
+                availSummary.unknown > 0 ? h('span', { className: 'rt-avail rt-avail-unknown' }, "Unknown " + availSummary.unknown) : null,
                 h('span', Object.assign({
                   className: 'rt-tag', style: { cursor: 'pointer' },
-                  title: '技能正文或环境变量刚改过？点这里跳过 30 秒缓存重查',
-                }, clickable(() => load(true), { label: '重新检查技能可用性' })), '重查可用性'))
+                  title: "Just changed a skill body or env var? Click here to bypass the 30s cache and recheck",
+                }, clickable(() => load(true), { label: "Recheck skill availability" })), "Recheck availability"))
             : null,
           h('div', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)', marginBottom: 6 } },
-            '共 ' + items.length + ' 个技能 · 当前显示 ' + filtered.length + ' 个 · 来自 ' + ((meta.byDir || []).length) + ' 个目录',
+            "Total " + items.length + " skills · showing " + filtered.length + " · from " + ((meta.byDir || []).length) + " directories",
             items.length > 100 ? h('div', { style: { marginTop: 3 } },
-              '（技能多来自其它插件注册的根或你自己的技能目录；本插件只自带 ' + (meta.fromPlugin || 0) + ' 个）') : null),
+              " (skills mostly come from roots registered by other plugins or your own skill directory; this plugin only bundles " + (meta.fromPlugin || 0) + ")") : null),
           listItems),
         h('div', { className: 'rt-main' },
           h('div', { className: 'rt-toolbar' },
-            h('span', { style: { fontWeight: 600 } }, detail ? detail.name : '技能库'),
+            h('span', { style: { fontWeight: 600 } }, detail ? detail.name : "Skills"),
             h('div', { className: 'rt-spacer' }),
-            h('button', { className: 'rt-btn', disabled: busy, onClick: () => load(true) }, busy ? '刷新中…' : '刷新')),
+            h('button', { className: 'rt-btn', disabled: busy, onClick: () => load(true) }, busy ? "Refreshing…" : "Refresh")),
           err
             ? (needRestart
-                ? h('div', { className: 'rt-empty' }, '该模块的宿主代码已更新，需重启一次 dsh web 后生效')
+                ? h('div', { className: 'rt-empty' }, "The host code for this module has been updated; restart dsh web once for it to take effect")
                 : h('div', { className: 'rt-err' }, err))
             : null,
           detail
             ? h('div', { className: 'rt-pane' },
-                h('div', { className: 'rt-kv' }, h('b', null, '描述'), h('span', null, detail.description || '—')),
-                h('div', { className: 'rt-kv' }, h('b', null, '分类'), h('span', null, detail.category || '未分类')),
-                h('div', { className: 'rt-kv' }, h('b', null, '何时使用'), h('span', null, detail.whenToUse || '—')),
-                h('div', { className: 'rt-kv' }, h('b', null, '来源'), h('span', null, (detail.provider || '—') + ' / ' + (detail.source || '—'))),
+                h('div', { className: 'rt-kv' }, h('b', null, "Description"), h('span', null, detail.description || '—')),
+                h('div', { className: 'rt-kv' }, h('b', null, "Category"), h('span', null, detail.category || "Uncategorized")),
+                h('div', { className: 'rt-kv' }, h('b', null, "When to use"), h('span', null, detail.whenToUse || '—')),
+                h('div', { className: 'rt-kv' }, h('b', null, "Source"), h('span', null, (detail.provider || '—') + ' / ' + (detail.source || '—'))),
                 (() => {
                   const s2 = items.find((x) => x.name === detail.name)
                   if (!s2) return null
                   const avail = s2.availability || 'unknown'
                   return h('div', null,
-                    h('div', { className: 'rt-kv' }, h('b', null, '可用性'),
+                    h('div', { className: 'rt-kv' }, h('b', null, "Availability"),
                       h('span', { className: 'rt-avail rt-avail-' + avail },
-                        avail === 'available' ? '可用' : avail === 'broken' ? '不可用' : '未知（正文读不到）')),
+                        avail === 'available' ? "Available" : avail === 'broken' ? "Unavailable" : "Unknown (body unreadable)")),
                     (s2.issues || []).length > 0
-                      ? h('div', { className: 'rt-kv' }, h('b', null, '不可用原因'),
+                      ? h('div', { className: 'rt-kv' }, h('b', null, "Reason unavailable"),
                           h('span', null, s2.issues.map((x, i) => h('div', { key: 'i' + i, style: { marginBottom: 6 } },
                             h('div', null, '· ' + x.detail),
                             x.fix
-                              ? h('div', { style: { marginLeft: 14, color: 'var(--dsw-alias-label-secondary)' } }, '修复：' + x.fix)
+                              ? h('div', { style: { marginLeft: 14, color: 'var(--dsw-alias-label-secondary)' } }, "Fix:" + x.fix)
                               : null))))
                       : (s2.problems || []).length > 0
-                        ? h('div', { className: 'rt-kv' }, h('b', null, '不可用原因'),
+                        ? h('div', { className: 'rt-kv' }, h('b', null, "Reason unavailable"),
                             h('span', null, s2.problems.map((x, i) => h('div', { key: 'p' + i }, '· ' + x))))
                         : null,
                     (s2.needs_user || []).length > 0
-                      ? h('div', { className: 'rt-kv' }, h('b', null, '需要你提供'),
+                      ? h('div', { className: 'rt-kv' }, h('b', null, "You need to provide"),
                           h('span', { style: { color: 'var(--dsw-alias-state-warn-primary, #f59e0b)' } },
                             s2.needs_user.map((x, i) => h('div', { key: 'n' + i }, '· ' + x))))
                       : null)
                 })(),
-                detail.path ? h('div', { className: 'rt-kv' }, h('b', null, '文件'), h('span', { className: 'rt-mono', style: { wordBreak: 'break-all' } }, detail.path)) : null,
+                detail.path ? h('div', { className: 'rt-kv' }, h('b', null, "File"), h('span', { className: 'rt-mono', style: { wordBreak: 'break-all' } }, detail.path)) : null,
                 h(Markdown, {
-                  className: 'rt-markdown rt-md-view', text: detail.content || '（空）',
+                  className: 'rt-markdown rt-md-view', text: detail.content || "(empty)",
                   style: { border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 6, maxHeight: '52vh' },
                 }))
             : h('div', { className: 'rt-pane' },
-                h('div', { className: 'rt-kv' }, h('b', null, '技能'),
-                  h('span', null, '共 ' + items.length + ' 个'
-                    + (availSummary ? ' · 可用 ' + (availSummary.available || 0)
-                      + ' / 不可用 ' + (availSummary.broken || 0)
-                      + ' / 未知 ' + (availSummary.unknown || 0) : ''))),
+                h('div', { className: 'rt-kv' }, h('b', null, "Skills"),
+                  h('span', null, "Total " + items.length
+                    + (availSummary ? " · Available " + (availSummary.available || 0)
+                      + " / unavailable " + (availSummary.broken || 0)
+                      + " / unknown " + (availSummary.unknown || 0) : ''))),
                 h('div', { className: 'rt-foot', style: { marginBottom: 8 } },
-                  '左侧选一个技能，查看正文、何时使用、不可用原因与修复方法。'),
+                  "Select a skill on the left to view its body, when to use it, why it's unavailable, and how to fix it."),
                 meta.availability && (meta.availability.broken || []).length > 0
                   ? h('div', { className: 'rt-hint' },
-                      h('div', { style: { fontWeight: 600, marginBottom: 4 } }, '现在跑不起来的技能：'),
+                      h('div', { style: { fontWeight: 600, marginBottom: 4 } }, "Skills that can't run right now:"),
                       meta.availability.broken.slice(0, 12).map((b) => h('div', { key: b.name },
                         '· ' + b.name + ' — '
-                        + String((b.issues && b.issues[0] && b.issues[0].detail) || (b.problems && b.problems[0]) || '未知')
-                        + (b.issues && b.issues[0] && b.issues[0].fix ? '（' + b.issues[0].fix + '）' : ''))))
-                  : h('div', { className: 'rt-empty' }, '没有不可用技能；左侧选择技能查看正文。')))
+                        + String((b.issues && b.issues[0] && b.issues[0].detail) || (b.problems && b.problems[0]) || "Unknown")
+                        + (b.issues && b.issues[0] && b.issues[0].fix ? "(" + b.issues[0].fix + ")" : ''))))
+                  : h('div', { className: 'rt-empty' }, "No unavailable skills; select a skill on the left to view its body.")))
       )
     }
 
     /* ---------------------------------------------------------- 漏洞战果 */
-    const SEV_LABEL = { critical: '严重', high: '高危', medium: '中危', low: '低危', info: '信息' }
-    const STATUS_LABEL = { candidate: '待验证', confirmed: '已确认', 'false-positive': '误报', exploited: '已利用', fixed: '已修复' }
+    const SEV_LABEL = { critical: "Critical", high: "High", medium: "Medium", low: "Low", info: "Info" }
+    const STATUS_LABEL = { candidate: "To verify", confirmed: "Confirmed", 'false-positive': "False positive", exploited: "Exploited", fixed: "Fixed" }
     const sevClass = (s) => 'rt-sev rt-sev-' + (SEV_LABEL[s] ? s : 'info')
 
 
@@ -1603,7 +1604,7 @@ window.__ModuleLoader__.load({
         if (head) return head[1]
         return t
       }
-      return v.asset_ip || '(未指定目标)'
+      return v.asset_ip || "(no target specified)"
     }
 
     /* ---------------------------------------------------------- 证据渲染 */
@@ -1633,16 +1634,16 @@ window.__ModuleLoader__.load({
       if (evi) {
         blocks.push(h('div', { key: 'ev', className: 'rt-evidence-card' },
           h('div', { className: 'rt-evidence-card-head' },
-            '证据摘要',
-            h('span', { className: 'rt-tag' }, looksHttp ? '原始报文' : '文本'),
-            h('span', { className: 'rt-summary-muted' }, ' · ' + evi.length + ' 字'),
+            "Evidence summary",
+            h('span', { className: 'rt-tag' }, looksHttp ? "Raw message" : "Text"),
+            h('span', { className: 'rt-summary-muted' }, ' · ' + evi.length + " chars"),
             h('div', { className: 'rt-spacer' }),
             h('button', {
               className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
               onClick: (e) => { e.stopPropagation(); copyText(evi) },
-            }, '复制全文')),
+            }, "Copy full text")),
           h(ClampText, { text: evi, lines: 3, className: 'rt-hit-card-evidence' }),
-          h(RawFold, { label: '展开证据原文（' + evi.length + ' 字）', text: evi })))
+          h(RawFold, { label: "Expand evidence text (" + evi.length + " chars)", text: evi })))
       }
       const http = v.http_evidence || []
       for (const e of http) {
@@ -1651,31 +1652,31 @@ window.__ModuleLoader__.load({
         const size = (String(e.request || '').length + String(e.response || '').length)
         blocks.push(h('div', { key: 'h' + e.id, className: 'rt-evidence-card' },
           h('div', { className: 'rt-evidence-card-head' },
-            e.label || 'HTTP 证据',
+            e.label || "HTTP evidence",
             h('span', { className: 'rt-tag' }, (e.method || '') + ' ' + (e.status === null || e.status === undefined ? '' : e.status)),
             h('div', { className: 'rt-spacer' }),
             h('span', { className: 'rt-summary-muted' }, fmt(e.captured_at || e.created_at))),
           h(Meta, { compact: true, rows: [
-            ['请求', reqLine ? h('span', { className: 'rt-http-line' }, reqLine) : '—'],
-            ['响应', resLine ? h('span', { className: 'rt-http-line' }, resLine) : '—'],
-            ['大小', size > 0 ? size + ' 字节（请求 + 响应）' : '未记录'],
+            ["Request", reqLine ? h('span', { className: 'rt-http-line' }, reqLine) : '—'],
+            ["Response", resLine ? h('span', { className: 'rt-http-line' }, resLine) : '—'],
+            ["Size", size > 0 ? size + " bytes (request + response)" : "Not recorded"],
           ] }),
           h('details', { className: 'rt-raw' },
-            h('summary', null, '展开请求 / 响应（' + size + ' 字节）'),
+            h('summary', null, "Expand request / response (" + size + " bytes)"),
             e.request ? h('div', null,
-              h('div', { className: 'rt-evidence-card-meta' }, '▸ 请求（可直接粘进 Burp Repeater）'),
+              h('div', { className: 'rt-evidence-card-meta' }, "▸ Request (paste directly into Burp Repeater)"),
               h(HttpBlock, { text: e.request, compact: true })) : null,
             e.response ? h('div', null,
-              h('div', { className: 'rt-evidence-card-meta' }, '▸ 响应'),
+              h('div', { className: 'rt-evidence-card-meta' }, "▸ Response"),
               h(HttpBlock, { text: e.response })) : null,
             e.note ? h('pre', { className: 'rt-raw-pre', style: { maxHeight: 100 } }, e.note) : null),
           h('div', { style: { marginTop: 5, display: 'flex', gap: 4, flexWrap: 'wrap' } },
-            e.request ? h('button', { className: 'rt-btn', style: { padding: '0 6px', fontSize: 10.5 }, onClick: () => copyText(e.request) }, '复制请求') : null,
-            e.response ? h('button', { className: 'rt-btn', style: { padding: '0 6px', fontSize: 10.5 }, onClick: () => copyText(e.response) }, '复制响应') : null)))
+            e.request ? h('button', { className: 'rt-btn', style: { padding: '0 6px', fontSize: 10.5 }, onClick: () => copyText(e.request) }, "Copy request") : null,
+            e.response ? h('button', { className: 'rt-btn', style: { padding: '0 6px', fontSize: 10.5 }, onClick: () => copyText(e.response) }, "Copy response") : null)))
       }
       if (blocks.length === 0) {
-        blocks.push(h('div', { key: 'none', className: 'rt-kv' }, h('b', null, '证据'),
-          h('span', { style: { color: 'var(--dsw-alias-state-error-primary)' } }, '缺失 —— 未验证/无证据的漏洞不计入报告，请补 redteam_http_evidence_add')))
+        blocks.push(h('div', { key: 'none', className: 'rt-kv' }, h('b', null, "Evidence"),
+          h('span', { style: { color: 'var(--dsw-alias-state-error-primary)' } }, "Missing — unverified/unsupported vulnerabilities are excluded from the report; add redteam_http_evidence_add")))
       }
       return h('div', { key: 'eviwrap' }, blocks)
     }
@@ -1684,57 +1685,57 @@ window.__ModuleLoader__.load({
     /** 凭据列表：默认掩码，复制走原值；供「凭据与文件」页复用。 */
     function CredentialList(props) {
       const creds = props.items || []
-      if (!creds.length) return h('div', { className: 'rt-empty' }, '暂无凭据（拿到口令/密钥/Hash 后用 redteam_credential_add 落库，秒级可复用）')
+      if (!creds.length) return h('div', { className: 'rt-empty' }, "No credentials yet (after getting a password/key/hash, store it with redteam_credential_add for instant reuse)")
       return h('div', { className: 'rt-pane' }, creds.map((c) => h('div', { key: 'c' + c.id, className: 'rt-cred' },
         h(CardHead, {
           children: [
-            h('span', { className: 'rt-cred-host', title: c.host }, (c.username ? c.username + '@' : '') + (c.host || '未指定主机')),
+            h('span', { className: 'rt-cred-host', title: c.host }, (c.username ? c.username + '@' : '') + (c.host || "No host specified")),
             h('span', { className: 'rt-tag rt-tag-passive' }, c.secret_type || 'password'),
             c.privilege ? h('span', { className: 'rt-tag rt-tag-active' }, c.privilege) : null,
           ],
           actions: h('button', {
             className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
             onClick: (e) => { e.stopPropagation(); copyText(String(c.secret_value || '')) },
-          }, '复制'),
+          }, "Copy"),
         }),
-        h(SecretText, { value: c.secret_value, className: 'rt-secret', empty: '未记明文 —— 请用 redteam_credential_add 的 secret_value 补上，面板才能直显' }),
+        h(SecretText, { value: c.secret_value, className: 'rt-secret', empty: "Plaintext not recorded — fill in secret_value in redteam_credential_add so the panel can display it" }),
         h(Meta, { compact: true, rows: [
-          ['主机', h('span', { className: 'rt-mono' }, c.host || '—')],
-          ['用户名', c.username || '—'],
-          ['类型', c.secret_type || 'password'],
-          ['权限', c.privilege || '—'],
-          ['来源', c.source || '—'],
-          ['工具', c.tool || '—'],
-          ['取得时间', c.found_at ? fmt(c.found_at) : '—'],
-          ['发现角色', c.found_by_agent || '—'],
-          ['凭据引用', c.secret_ref ? h('span', { className: 'rt-mono' }, c.secret_ref) : '—'],
+          ["Host", h('span', { className: 'rt-mono' }, c.host || '—')],
+          ["Username", c.username || '—'],
+          ["Type", c.secret_type || 'password'],
+          ["Privilege", c.privilege || '—'],
+          ["Source", c.source || '—'],
+          ["Tool", c.tool || '—'],
+          ["Obtained at", c.found_at ? fmt(c.found_at) : '—'],
+          ["Discovered roles", c.found_by_agent || '—'],
+          ["Credential reference", c.secret_ref ? h('span', { className: 'rt-mono' }, c.secret_ref) : '—'],
         ] }),
-        c.note ? h(RawFold, { label: '备注（点击展开）', text: c.note }) : null)))
+        c.note ? h(RawFold, { label: "Notes (click to expand)", text: c.note }) : null)))
     }
 
     function AccessList(props) {
       const accesses = props.items || []
-      if (!accesses.length) return h('div', { className: 'rt-empty' }, '暂无访问会话')
+      if (!accesses.length) return h('div', { className: 'rt-empty' }, "No access sessions yet")
       return h('div', { className: 'rt-pane' }, accesses.map((a) => h('div', {
         key: 'a' + a.id, className: 'rt-cred',
       },
         h(CardHead, {
           children: [
-            h('span', { className: 'rt-cred-host', title: a.host }, (a.username ? a.username + '@' : '') + (a.host || '未指定主机')),
+            h('span', { className: 'rt-cred-host', title: a.host }, (a.username ? a.username + '@' : '') + (a.host || "No host specified")),
             a.method ? h('span', { className: 'rt-tag rt-tag-active' }, a.method) : null,
             a.privilege ? h('span', { className: 'rt-tag' }, a.privilege) : null,
           ],
           actions: a.session_ref ? h('button', {
             className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
             onClick: (e) => { e.stopPropagation(); copyText(String(a.session_ref || '')) },
-          }, '复制引用') : null,
+          }, "Copy reference") : null,
         }),
         h(Meta, { compact: true, rows: [
-          ['主机', h('span', { className: 'rt-mono' }, a.host || '—')],
-          ['用户名', a.username || '—'],
-          ['方式', a.method || '—'],
-          ['权限', a.privilege || '—'],
-          ['会话引用', a.session_ref ? h('span', { className: 'rt-mono' }, a.session_ref) : '—'],
+          ["Host", h('span', { className: 'rt-mono' }, a.host || '—')],
+          ["Username", a.username || '—'],
+          ["Method", a.method || '—'],
+          ["Privilege", a.privilege || '—'],
+          ["Session reference", a.session_ref ? h('span', { className: 'rt-mono' }, a.session_ref) : '—'],
         ] }))))
     }
 
@@ -1761,22 +1762,22 @@ window.__ModuleLoader__.load({
       const fileCount = (files || []).reduce((n, g) => n + (g.files || []).length, 0)
       return h('div', { className: 'rt-main' },
         h('div', { className: 'rt-toolbar' },
-          h('span', { style: { fontWeight: 600 } }, '凭据与文件'),
-          h('span', { className: 'rt-tag' }, '凭据 ' + creds.length),
-          h('span', { className: 'rt-tag' }, '访问会话 ' + accesses.length),
-          h('span', { className: 'rt-tag' }, '攻击文件 ' + fileCount),
+          h('span', { style: { fontWeight: 600 } }, "Credentials & files"),
+          h('span', { className: 'rt-tag' }, "Credentials " + creds.length),
+          h('span', { className: 'rt-tag' }, "Access sessions " + accesses.length),
+          h('span', { className: 'rt-tag' }, "Attack files " + fileCount),
           h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? '刷新中…' : '刷新')),
+          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? "Refreshing…" : "Refresh")),
         err ? h('div', { className: 'rt-err' }, err) : null,
         h('div', { className: 'rt-body', style: { overflow: 'auto' } },
           h('details', { className: 'rt-card' },
-            h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, '凭据 · ' + creds.length + '（默认脱敏，点开查看）'),
+            h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, "Credentials · " + creds.length + " (masked by default; click to view)"),
             h(CredentialList, { items: creds })),
           h('details', { className: 'rt-card' },
-            h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, '已获得访问会话 · ' + accesses.length),
+            h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, "Access session obtained · " + accesses.length),
             h(AccessList, { items: accesses })),
           h('details', { className: 'rt-card' },
-            h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, '攻击文件 · ' + fileCount),
+            h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, "Attack files · " + fileCount),
             h(AttackFilesTab, { engagement: eng, refreshKey: refreshKey }))))
     }
 
@@ -1804,7 +1805,7 @@ window.__ModuleLoader__.load({
           status: status || undefined, q: qApplied || undefined, limit: 200,
         }).then((r) => {
           if (!r || r.ok === false) {
-            setState({ loading: false, error: (r && r.error) || '查询失败', total: 0, items: [], stats: null })
+            setState({ loading: false, error: (r && r.error) || "Query failed", total: 0, items: [], stats: null })
             return
           }
           setState({ loading: false, error: null, total: r.total, items: r.items || [], stats: r.stats || null })
@@ -1818,8 +1819,8 @@ window.__ModuleLoader__.load({
       const setVulnStatus = (id, next) => {
         setMsg(null)
         api({ op: 'updateVuln', engagement: eng, id: id, patch: { status: next } }).then((r) => {
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '更新失败' }); return }
-          setMsg({ ok: '已更新为「' + (STATUS_LABEL[next] || next) + '」' })
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Update failed" }); return }
+          setMsg({ ok: "Updated to \"" + (STATUS_LABEL[next] || next) + "\"" })
           load()
         }, (e) => setMsg({ err: String((e && e.message) || e) }))
       }
@@ -1838,28 +1839,28 @@ window.__ModuleLoader__.load({
 
       /* ── 结论行：只给结论，数字点一下就是筛选 ─────────────────────── */
       const concl = (key, label, value, active, onClick) => h('span', Object.assign({
-        key: key, className: 'rt-concl-i' + (active ? ' on' : ''), title: '点击筛选 / 再点取消',
-      }, clickable(onClick, { label: '按「' + label + '」筛选（' + (value || 0) + '）', expanded: active })),
+        key: key, className: 'rt-concl-i' + (active ? ' on' : ''), title: "Click to filter / click again to clear",
+      }, clickable(onClick, { label: "By \"" + label + "\" filter (" + (value || 0) + ")", expanded: active })),
         h('b', null, String(value || 0)), h('span', null, label))
       const conclusion = h('div', { className: 'rt-concl' },
-        h('span', { className: 'rt-concl-group' }, '成果'),
-        concl('exp', '已利用', (stats.byStatus.exploited || 0), status === 'exploited', () => setStatus((v) => (v === 'exploited' ? '' : 'exploited'))),
-        concl('gain', '拿到权限', (stats.withGained || 0), false, () => {}),
-        h('span', { className: 'rt-concl-group' }, '覆盖'),
-        concl('crit', '严重', (stats.bySeverity.critical || 0), sev === 'critical', () => setSev((v) => (v === 'critical' ? '' : 'critical'))),
-        concl('high', '高危', (stats.bySeverity.high || 0), sev === 'high', () => setSev((v) => (v === 'high' ? '' : 'high'))),
+        h('span', { className: 'rt-concl-group' }, "Achievements"),
+        concl('exp', "Exploited", (stats.byStatus.exploited || 0), status === 'exploited', () => setStatus((v) => (v === 'exploited' ? '' : 'exploited'))),
+        concl('gain', "Access gained", (stats.withGained || 0), false, () => {}),
+        h('span', { className: 'rt-concl-group' }, "Coverage"),
+        concl('crit', "Critical", (stats.bySeverity.critical || 0), sev === 'critical', () => setSev((v) => (v === 'critical' ? '' : 'critical'))),
+        concl('high', "High", (stats.bySeverity.high || 0), sev === 'high', () => setSev((v) => (v === 'high' ? '' : 'high'))),
         h('details', { className: 'rt-concl-extra' },
-          h('summary', null, '已确认 ' + (stats.byStatus.confirmed || 0) + ' · 中危 ' + (stats.bySeverity.medium || 0)),
+          h('summary', null, "Confirmed " + (stats.byStatus.confirmed || 0) + " · Medium " + (stats.bySeverity.medium || 0)),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 4 } },
-            concl('conf', '已确认', (stats.byStatus.confirmed || 0), status === 'confirmed', () => setStatus((v) => (v === 'confirmed' ? '' : 'confirmed'))),
-            concl('med', '中危', (stats.bySeverity.medium || 0), sev === 'medium', () => setSev((v) => (v === 'medium' ? '' : 'medium'))))),
+            concl('conf', "Confirmed", (stats.byStatus.confirmed || 0), status === 'confirmed', () => setStatus((v) => (v === 'confirmed' ? '' : 'confirmed'))),
+            concl('med', "Medium", (stats.bySeverity.medium || 0), sev === 'medium', () => setSev((v) => (v === 'medium' ? '' : 'medium'))))),
         h('div', { className: 'rt-spacer' }),
         h('span', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' } },
-          '默认按目标聚合 · 当前显示 ' + visibleItems.length + ' / 共 ' + (state.total || 0) + ' 条 · ' + (stats.targetGroups || 0) + ' 个目标'))
+          "Default: grouped by target · showing " + visibleItems.length + " / total " + (state.total || 0) + " entries · " + (stats.targetGroups || 0) + " targets"))
 
       const head = h('div', { className: 'rt-vrow head' },
-        h('span', null, '等级'), h('span', null, '漏洞 / 编号'), h('span', null, '目标'),
-        h('span', null, '拿到什么'), h('span', null, '状态'), h('span', null, '置信'))
+        h('span', null, "Severity"), h('span', null, "Vulnerability / ID"), h('span', null, "Target"),
+        h('span', null, "What was gained"), h('span', null, "Status"), h('span', null, "Confidence"))
 
       /* 攻击文件按 vuln_id 建索引（同一份文件只挂一条漏洞；没挂的归到"未关联"） */
       const allFiles = (files || []).flatMap((g) => (g.files || []).map((f) => Object.assign({ target: g.target }, f)))
@@ -1897,42 +1898,42 @@ window.__ModuleLoader__.load({
           key: 'vd' + v.id, className: 'rt-vrow',
           style: { cursor: 'default', gridTemplateColumns: '1fr' },
         }, h('div', { className: 'rt-vdetail' },
-          h(MetaBlock, { title: '漏洞', rows: [
-            ['等级', h('span', { className: sevClass(v.severity) }, SEV_LABEL[v.severity] || v.severity)],
-            ['编号', v.cve || '—'],
-            ['状态', h('span', { className: 'rt-tag' }, STATUS_LABEL[v.status] || v.status)],
-            ['置信度', v.confidence === null || v.confidence === undefined ? '—' : Math.round(v.confidence * 100) + '%'],
+          h(MetaBlock, { title: "Vulnerabilities", rows: [
+            ["Severity", h('span', { className: sevClass(v.severity) }, SEV_LABEL[v.severity] || v.severity)],
+            ["ID", v.cve || '—'],
+            ["Status", h('span', { className: 'rt-tag' }, STATUS_LABEL[v.status] || v.status)],
+            ["Confidence", v.confidence === null || v.confidence === undefined ? '—' : Math.round(v.confidence * 100) + '%'],
           ] }),
-          h(MetaBlock, { title: '目标与来源', rows: [
-            ['目标', h('span', { className: 'rt-mono' }, v.target || '—')],
-            ['资产', (v.asset_ip || '—') + (v.segment_cidr ? ' · ' + v.segment_cidr : '')],
-            ['来源', v.source || '—'],
-            ['发现角色', v.found_by_agent || '—'],
-            ['发现时间', fmt(v.found_at)],
-            ['证据', (v.http_evidence || []).length + ' 条 HTTP · ' + (v.shot_count || 0) + ' 张截图'],
+          h(MetaBlock, { title: "Target & source", rows: [
+            ["Target", h('span', { className: 'rt-mono' }, v.target || '—')],
+            ["Assets", (v.asset_ip || '—') + (v.segment_cidr ? ' · ' + v.segment_cidr : '')],
+            ["Source", v.source || '—'],
+            ["Discovered roles", v.found_by_agent || '—'],
+            ["Discovered", fmt(v.found_at)],
+            ["Evidence", (v.http_evidence || []).length + " HTTP entries · " + (v.shot_count || 0) + " screenshots"],
           ] }),
-          h(MetaBlock, { title: '拿到什么', children: h('div', { className: 'rt-gain-list' },
+          h(MetaBlock, { title: "What was gained", children: h('div', { className: 'rt-gain-list' },
             gainedList.length
               ? gainedList.map((g, gi) => h('span', { key: 'g' + gi, className: 'rt-gain' }, g))
               : h('span', { className: 'rt-summary-muted' },
-                  '未记录 —— 拿到权限/成果后请用 redteam_vuln_update 补 gained（例：服务器权限、内网隧道、后台管理员账号）')) }),
-          h(MetaBlock, { title: '证据', children: detailEvidence(v) }),
+                  "Not recorded — after gaining access/results, use redteam_vuln_update to fill in gained (e.g. server access, intranet tunnel, admin account)")) }),
+          h(MetaBlock, { title: "Evidence", children: detailEvidence(v) }),
           (() => {
             const mine = filesByVuln.get(Number(v.id)) || []
-            return h(MetaBlock, { title: '攻击文件', children: mine.length
+            return h(MetaBlock, { title: "Attack files", children: mine.length
               ? h('div', null, mine.map((f, fi) => h('div', { key: 'af' + fi, className: 'rt-evidence-card' },
                   h('div', { className: 'rt-evidence-card-head' },
-                    '[' + (f.kind || 'file') + '] ' + (f.name || '(未命名)')),
+                    '[' + (f.kind || 'file') + '] ' + (f.name || "(unnamed)")),
                   f.description ? h('div', { className: 'rt-evidence-card-meta' }, f.description) : null,
                   h('div', { className: 'rt-mono rt-evidence-card-meta' }, f.path || ''))))
               : h('span', { className: 'rt-summary-muted' },
-                  '（无）用 redteam_attack_file_add 把这条漏洞打通的脚本/马/EXP 归档，并带上 vuln_id') })
+                  " (none) use redteam_attack_file_add to archive the script/shell/EXP that exploited this vulnerability, and include vuln_id") })
           })(),
           h('div', { className: 'rt-actions' },
-            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); setVulnStatus(v.id, 'confirmed') } }, '确认'),
-            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); setVulnStatus(v.id, 'exploited') } }, '已利用'),
-            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); setVulnStatus(v.id, 'false-positive') } }, '误报'),
-            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); setVulnStatus(v.id, 'fixed') } }, '已修复')))))
+            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); setVulnStatus(v.id, 'confirmed') } }, "Confirm"),
+            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); setVulnStatus(v.id, 'exploited') } }, "Exploited"),
+            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); setVulnStatus(v.id, 'false-positive') } }, "False positive"),
+            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); setVulnStatus(v.id, 'fixed') } }, "Fixed")))))
         return out
       }
 
@@ -1959,21 +1960,21 @@ window.__ModuleLoader__.load({
           rows.push(h(Section, {
             key: 'sec:' + g.key, tone: 'target',
             title: g.key,
-            count: g.vulns.length + ' 个漏洞',
+            count: g.vulns.length + " vulnerabilities",
             sub: [
               SEV_LABEL[g.top.severity] || g.top.severity,
-              g.exploited ? '已利用 ' + g.exploited : null,
-              g.top.asset_ip && g.top.asset_ip !== g.key ? '资产 ' + g.top.asset_ip : null,
+              g.exploited ? "Exploited " + g.exploited : null,
+              g.top.asset_ip && g.top.asset_ip !== g.key ? "Assets " + g.top.asset_ip : null,
             ].filter(Boolean).join(' · '),
             right: g.gained.length
               ? g.gained.slice(0, 2).join(' / ') + (g.gained.length > 2 ? ' +' + (g.gained.length - 2) : '')
-              : '未记录权限',
+              : "Privilege not recorded",
             open: collapse.isOpen(key, defOpen),
             onToggle: collapse.toggle(key, defOpen),
           }, g.vulns.map((v) => vulnRows(v, true))))
         }
         if (!list.length && !state.loading && !state.error) {
-          rows.push(h('div', { key: 'none', className: 'rt-empty' }, resultsOnly ? '当前没有已利用/拿到权限的战果；点「显示全部」看候选漏洞。' : '暂无漏洞记录'))
+          rows.push(h('div', { key: 'none', className: 'rt-empty' }, resultsOnly ? "No exploited or access-gained findings yet; click \"Show all\" to see candidate vulnerabilities." : "No vulnerability records"))
         }
       } else {
         for (const v of visibleItems) rows.push(...vulnRows(v))
@@ -1981,54 +1982,54 @@ window.__ModuleLoader__.load({
 
       const toolbar = h('div', { className: 'rt-toolbar' },
         h('input', {
-          className: 'rt-input', style: { flex: '1 1 140px' }, placeholder: '搜索标题 / CVE / 目标（回车）',
+          className: 'rt-input', style: { flex: '1 1 140px' }, placeholder: "Search title / CVE / target (Enter)",
           value: q, onChange: (e) => setQ(e.target.value),
           onKeyDown: (e) => { if (e.key === 'Enter') setQApplied(q) },
         }),
-        h('button', { className: 'rt-btn', onClick: () => setQApplied(q) }, '搜索'),
+        h('button', { className: 'rt-btn', onClick: () => setQApplied(q) }, "Search"),
         h('select', { className: 'rt-input', value: sev, onChange: (e) => setSev(e.target.value) },
-          h('option', { value: '' }, '全部等级'),
-          h('option', { value: 'critical' }, '严重'),
-          h('option', { value: 'high' }, '高危'),
-          h('option', { value: 'medium' }, '中危'),
-          h('option', { value: 'low' }, '低危'),
-          h('option', { value: 'info' }, '信息')),
+          h('option', { value: '' }, "All severities"),
+          h('option', { value: 'critical' }, "Critical"),
+          h('option', { value: 'high' }, "High"),
+          h('option', { value: 'medium' }, "Medium"),
+          h('option', { value: 'low' }, "Low"),
+          h('option', { value: 'info' }, "Info")),
         h('select', { className: 'rt-input', value: status, onChange: (e) => setStatus(e.target.value) },
-          h('option', { value: '' }, '全部状态'),
-          h('option', { value: 'candidate' }, '待验证'),
-          h('option', { value: 'confirmed' }, '已确认'),
-          h('option', { value: 'exploited' }, '已利用'),
-          h('option', { value: 'false-positive' }, '误报'),
-          h('option', { value: 'fixed' }, '已修复')),
+          h('option', { value: '' }, "All statuses"),
+          h('option', { value: 'candidate' }, "To verify"),
+          h('option', { value: 'confirmed' }, "Confirmed"),
+          h('option', { value: 'exploited' }, "Exploited"),
+          h('option', { value: 'false-positive' }, "False positive"),
+          h('option', { value: 'fixed' }, "Fixed")),
         h('button', {
           className: 'rt-btn' + (resultsOnly ? ' rt-btn-primary' : ''),
-          title: '默认只显示已利用或已记录 gained 的战果；点一下显示全部候选/已确认漏洞',
+          title: "By default shows only exploited results or those with recorded gained; click to show all candidate/confirmed vulnerabilities",
           onClick: () => setResultsOnly((v) => !v),
-        }, resultsOnly ? '只看战果 ✓' : '显示全部'))
+        }, resultsOnly ? "Results only ✓" : "Show all"))
 
       return h('div', { className: 'rt-main' }, toolbar, conclusion,
         h('div', { className: 'rt-subtabs' },
-          h('span', { className: 'rt-subtab on' }, '漏洞 ' + visibleItems.length),
+          h('span', { className: 'rt-subtab on' }, "Vulnerability " + visibleItems.length),
           h('div', { className: 'rt-spacer' }),
           grouped ? h('button', {
-            className: 'rt-btn', title: '展开所有目标',
+            className: 'rt-btn', title: "Expand all targets",
             onClick: () => collapse.setAll(visibleItems.map((v) => 'target:' + targetKeyOf(v)), true),
-          }, '全部展开') : null,
+          }, "Expand all") : null,
           grouped ? h('button', {
-            className: 'rt-btn', title: '收起所有目标',
+            className: 'rt-btn', title: "Collapse all targets",
             onClick: () => collapse.setAll(visibleItems.map((v) => 'target:' + targetKeyOf(v)), false),
-          }, '全部收起') : null,
+          }, "Collapse all") : null,
           h('button', {
             className: 'rt-btn' + (grouped ? ' rt-btn-primary' : ''),
-            title: grouped ? '当前：按目标聚合（先看哪台被打下什么）' : '当前：平铺每条漏洞',
+            title: grouped ? "Current: grouped by target (see what was taken on each host first)" : "Current: flat list of each vulnerability",
             onClick: () => setGrouped((g) => !g),
-          }, grouped ? '按目标聚合' : '平铺列表')),
+          }, grouped ? "Grouped by target" : "Flat list")),
         msg ? h('div', { className: msg.err ? 'rt-err' : 'rt-foot' }, msg.err || msg.ok) : null,
-        needRestart ? h('div', { className: 'rt-empty' }, '该模块的宿主代码已更新，需重启一次 dsh web 后生效') : null,
+        needRestart ? h('div', { className: 'rt-empty' }, "The host code for this module has been updated; restart dsh web once for it to take effect") : null,
         state.error && !needRestart ? h('div', { className: 'rt-err' }, state.error) : null,
         h('div', { className: 'rt-table' }, grouped ? null : head, rows,
           !state.loading && !visibleItems.length && !state.error
-            ? h('div', { className: 'rt-empty' }, resultsOnly ? '当前没有已利用/拿到权限的战果；点「显示全部」看候选漏洞。' : '暂无漏洞记录')
+            ? h('div', { className: 'rt-empty' }, resultsOnly ? "No exploited or access-gained findings yet; click \"Show all\" to see candidate vulnerabilities." : "No vulnerability records")
             : null))
     }
 
@@ -2053,7 +2054,7 @@ window.__ModuleLoader__.load({
       const grouped = new Set(groups.reduce((acc, g) => acc.concat(g.items.map((x) => x.id)), []))
       const rest = (reportItems || []).filter((x) => !grouped.has(x.id))
       if (rest.length > 0) {
-        groups.push({ code: 'other', name: '其他得分', color: '#64748b', ordinal: groups.length + 1,
+        groups.push({ code: 'other', name: "Other scores", color: '#64748b', ordinal: groups.length + 1,
           points: rest.reduce((n, x) => n + (x.counted ? x.points : 0), 0),
           cumulative: 0, items: rest })
       }
@@ -2081,108 +2082,108 @@ window.__ModuleLoader__.load({
       }
       const proofCard = (g) => h('div', { className: 'rt-r2-proof', key: 'proof' + (g.asset.id || g.asset.ip) },
         h('div', { className: 'rt-r2-proof-head' },
-          h('b', { className: 'rt-mono' }, g.asset.ip || g.asset.primary_name || '未命名资产'),
+          h('b', { className: 'rt-mono' }, g.asset.ip || g.asset.primary_name || "Unnamed asset"),
           g.asset.primary_name ? h('span', { className: 'rt-r2-muted' }, g.asset.primary_name) : null,
           h('div', { className: 'rt-spacer' }),
           h('span', { className: 'rt-tag' }, g.type),
-          h('span', { className: 'rt-tag ' + (g.strength === '强' ? 'rt-tag-live' : 'rt-tag-warn') }, '证明 ' + g.strength)),
-        h('div', { className: 'rt-r2-proof-line' }, h('b', null, '归属证据 '), g.proof || '待补'),
+          h('span', { className: 'rt-tag ' + (g.strength === '强' ? 'rt-tag-live' : 'rt-tag-warn') }, "Proof " + (STRENGTH_LABEL[g.strength] || g.strength))),
+        h('div', { className: 'rt-r2-proof-line' }, h('b', null, "Ownership evidence "), g.proof || "To add"),
         (g.shots || []).length > 0
-          ? h(ShotStrip, { eng: eng, shots: g.shots, total: g.shots.length, title: '归属截图' })
-          : h('div', { className: 'rt-r2-empty' }, '归属截图待补'))
+          ? h(ShotStrip, { eng: eng, shots: g.shots, total: g.shots.length, title: "Ownership screenshot" })
+          : h('div', { className: 'rt-r2-empty' }, "Ownership screenshot incomplete"))
       const proofSection = (title, list) => h('div', null,
         h('h3', { className: 'rt-r2-h3' }, title),
         (list || []).length === 0
-          ? h('div', { className: 'rt-r2-empty' }, '未采集到对应资产证据。')
+          ? h('div', { className: 'rt-r2-empty' }, "No corresponding asset evidence collected.")
           : h('div', { className: 'rt-r2-proof-grid' }, list.map(proofCard)))
       const code = (text, label, lang) => h('div', { className: 'rt-r2-code' },
         h('div', { className: 'rt-r2-code-head' },
           h('span', null, label), h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn', onClick: () => copy(String(text || ''), label) }, '复制')),
+          h('button', { className: 'rt-btn', onClick: () => copy(String(text || ''), label) }, "Copy")),
         h('pre', { className: 'rt-r2-pre' }, String(text || '')))
       const reproItem = (x, heading) => h('div', { className: 'rt-r2-item', key: 'ri' + heading },
         h('h5', { className: 'rt-r2-h5' }, heading + ' ' + (x.target || x.asset_ip || '')),
         h('div', { className: 'rt-r2-item-line' },
-          h('b', null, '漏洞说明 '),
+          h('b', null, "Vulnerability description "),
           x.vuln ? [x.vuln.cve, x.vuln.title].filter(Boolean).join(' ') : (x.how || x.point_name)),
-        x.vuln_source === 'step' ? h('div', { className: 'rt-r2-muted' }, '漏洞关联自攻击步骤，记分时未显式填写') : null,
-        x.evidence ? h('div', { className: 'rt-r2-item-line' }, h('b', null, '结果 '), x.evidence) : null,
-        x.replay_cmd ? code(x.replay_cmd, /^(powershell|pwsh)/i.test(x.replay_cmd) ? 'PowerShell' : 'Bash / 命令', 'cmd') : null,
-        (x.requests || []).slice(0, 3).map((q, qi) => q.request ? code(q.request, 'Yakit / HTTP 报文 ' + (qi + 1), 'http') : null),
+        x.vuln_source === 'step' ? h('div', { className: 'rt-r2-muted' }, "Vulnerability linked from attack steps; not explicitly filled when scoring") : null,
+        x.evidence ? h('div', { className: 'rt-r2-item-line' }, h('b', null, "Result "), x.evidence) : null,
+        x.replay_cmd ? code(x.replay_cmd, /^(powershell|pwsh)/i.test(x.replay_cmd) ? 'PowerShell' : "Bash / commands", 'cmd') : null,
+        (x.requests || []).slice(0, 3).map((q, qi) => q.request ? code(q.request, "Yakit / HTTP message " + (qi + 1), 'http') : null),
         (!x.replay_cmd && !(x.requests || []).some((q) => q.request))
-          ? h('div', { className: 'rt-r2-gap' }, '复现缺口：没有留存真实命令或 HTTP 报文。') : null,
+          ? h('div', { className: 'rt-r2-gap' }, "Reproduction gap: no real command or HTTP message was retained.") : null,
         (x.attack_files || []).length > 0
-          ? h('div', { className: 'rt-r2-item-line' }, h('b', null, '攻击文件 '),
-              h('span', { className: 'rt-mono' }, x.attack_files.map((f) => f.path).join('、'))) : null,
+          ? h('div', { className: 'rt-r2-item-line' }, h('b', null, "Attack files "),
+              h('span', { className: 'rt-mono' }, x.attack_files.map((f) => f.path).join(", "))) : null,
         (x.steps || []).some((s) => s.evidence_ref)
-          ? h('div', { className: 'rt-r2-item-line' }, h('b', null, '证据文件 '),
-              h('span', { className: 'rt-mono' }, Array.from(new Set(x.steps.map((s) => s.evidence_ref).filter(Boolean))).join('、'))) : null,
-        (x.shots || []).length > 0 ? h(ShotStrip, { eng: eng, shots: x.shots, total: x.shots.length, title: '复现截图' }) : null,
-        (x.gaps || []).length > 0 ? h('div', { className: 'rt-r2-gap' }, '复现材料：' + x.gaps.join('；')) : null)
+          ? h('div', { className: 'rt-r2-item-line' }, h('b', null, "Evidence files "),
+              h('span', { className: 'rt-mono' }, Array.from(new Set(x.steps.map((s) => s.evidence_ref).filter(Boolean))).join(", "))) : null,
+        (x.shots || []).length > 0 ? h(ShotStrip, { eng: eng, shots: x.shots, total: x.shots.length, title: "Reproduction screenshots" }) : null,
+        (x.gaps || []).length > 0 ? h('div', { className: 'rt-r2-gap' }, "Reproduction material:" + x.gaps.join("; ")) : null)
       const reproList = (list, headingPrefix, kind) => (list || []).map((g, i) => {
         if (kind === 'boundary') {
           return h('div', { className: 'rt-r2-group', key: 'b' + i },
-            h('h4', { className: 'rt-r2-h4' }, headingPrefix + (i + 1) + ' 隧道' + (i + 1)),
-            h('div', { className: 'rt-r2-item-line' }, h('b', null, '入口 '), h('span', { className: 'rt-mono' }, g.entry || '—')),
+            h('h4', { className: 'rt-r2-h4' }, headingPrefix + (i + 1) + " tunnels" + (i + 1)),
+            h('div', { className: 'rt-r2-item-line' }, h('b', null, "Entry "), h('span', { className: 'rt-mono' }, g.entry || '—')),
             g.tunnel
-              ? h('div', { className: 'rt-r2-item-line' }, h('b', null, '隧道 '), h('span', { className: 'rt-mono' },
+              ? h('div', { className: 'rt-r2-item-line' }, h('b', null, "Tunnel "), h('span', { className: 'rt-mono' },
                   (g.tunnel.kind || 'socks5') + ' ' + (g.tunnel.listen || '') + (g.tunnel.reach ? ' → ' + g.tunnel.reach : '')))
-              : h('div', { className: 'rt-r2-gap' }, '隧道记录缺失，需补搭建证据。'),
-            g.tunnel && g.tunnel.command ? code(g.tunnel.command, '隧道建立命令', 'cmd') : null,
+              : h('div', { className: 'rt-r2-gap' }, "Tunnel record missing; setup evidence needed."),
+            g.tunnel && g.tunnel.command ? code(g.tunnel.command, "Tunnel setup command", 'cmd') : null,
             g.items.map((x, j) => reproItem(x, headingPrefix + (i + 1) + '.' + (j + 1))))
         }
         if (kind === 'internet') {
           return h('div', { className: 'rt-r2-group', key: 'g' + i },
-            h('h4', { className: 'rt-r2-h4' }, headingPrefix + (i + 1) + ' ' + (g.asset.ip || g.asset.primary_name || '未命名资产')),
+            h('h4', { className: 'rt-r2-h4' }, headingPrefix + (i + 1) + ' ' + (g.asset.ip || g.asset.primary_name || "Unnamed asset")),
             g.items.map((x, j) => reproItem(x, headingPrefix + (i + 1) + '.' + (j + 1))))
         }
         return h('div', { className: 'rt-r2-group', key: 's' + i },
-          h('h4', { className: 'rt-r2-h4' }, headingPrefix + (i + 1) + ' ' + (g.label || '网段') + ' “' + (g.cidr || '未归属网段') + '”'),
+          h('h4', { className: 'rt-r2-h4' }, headingPrefix + (i + 1) + ' ' + (g.label || "Subnet") + ' “' + (g.cidr || "Unassigned subnet") + '”'),
           (g.assets || []).map((a, ai) => h('div', { className: 'rt-r2-asset', key: 'a' + ai },
-            h('h5', { className: 'rt-r2-h5' }, (a.asset.ip || a.asset.primary_name || '未命名资产')),
+            h('h5', { className: 'rt-r2-h5' }, (a.asset.ip || a.asset.primary_name || "Unnamed asset")),
             a.items.map((x, xi) => reproItem(x, headingPrefix + (i + 1) + '.' + (ai + 1) + '.' + (xi + 1))))))
       })
       const stageSection = (s, i) => {
         const code = s.code
         const list = (report.stage_tables && report.stage_tables[code]) || []
-        const headers = code === 'internet' ? ['序号', '得分点', '分值', 'URL', '登录凭据']
-          : code === 'boundary' ? ['序号', '得分点', '分值', '互联网入口点']
-            : ['序号', '得分点', '分值', '资产', '凭据']
+        const headers = code === 'internet' ? ["#", "Scoring items", "Points", 'URL', "Login credentials"]
+          : code === 'boundary' ? ["#", "Scoring items", "Points", "Internet entry points"]
+            : ["#", "Scoring items", "Points", "Assets", "Credentials"]
         const rows = list.map((r) => code === 'internet' ? [r.seq, r.point_name, '+' + r.points, r.url, r.credential]
           : code === 'boundary' ? [r.seq, r.point_name, '+' + r.points, r.entry]
             : [r.seq, r.point_name, '+' + r.points, r.asset, r.credential])
         return h('div', { key: 'st' + code },
-          h('h3', { className: 'rt-r2-h3' }, '2.' + (i + 1) + ' ' + s.name + '（' + s.count + ' 项 / +' + s.points + ' 分）'),
-          list.length === 0 ? h('div', { className: 'rt-r2-empty' }, '本阶段无得分项。') : table(headers, rows))
+          h('h3', { className: 'rt-r2-h3' }, '2.' + (i + 1) + ' ' + s.name + "(" + s.count + " items / +" + s.points + " pts)"),
+          list.length === 0 ? h('div', { className: 'rt-r2-empty' }, "No scoring items in this phase.") : table(headers, rows))
       }
       return h('div', { className: 'rt-main rt-r2' },
         h('div', { className: 'rt-toolbar rt-r2-toolbar' },
-          h('span', { style: { fontWeight: 700 } }, '红队得分报告'),
-          h('span', { className: 'rt-tag rt-tag-live' }, '合计 ' + summary.points + ' 分'),
-          h('span', { className: 'rt-tag' }, summary.count + ' 项得分'),
-          h('span', { className: 'rt-tag' + (summary.incomplete ? ' rt-tag-warn' : ' rt-tag-live') }, '可复现 ' + (summary.count - (summary.incomplete || 0)) + '/' + summary.count),
+          h('span', { style: { fontWeight: 700 } }, "Red Team Score Report"),
+          h('span', { className: 'rt-tag rt-tag-live' }, "Total " + summary.points + " pts"),
+          h('span', { className: 'rt-tag' }, summary.count + " scoring items"),
+          h('span', { className: 'rt-tag' + (summary.incomplete ? ' rt-tag-warn' : ' rt-tag-live') }, "Reproducible " + (summary.count - (summary.incomplete || 0)) + '/' + summary.count),
           h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn', disabled: busy || !mdText, onClick: () => copy(mdText, '整份报告') }, '复制全文'),
-          h('button', { className: 'rt-btn', disabled: busy || !mdText, onClick: () => download(mdText, report.target || eng) }, '下载 .md'),
-          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? '生成中…' : '重新生成')),
+          h('button', { className: 'rt-btn', disabled: busy || !mdText, onClick: () => copy(mdText, "Full report") }, "Copy full text"),
+          h('button', { className: 'rt-btn', disabled: busy || !mdText, onClick: () => download(mdText, report.target || eng) }, "Download .md"),
+          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? "Generating…" : "Regenerate")),
         msg ? h('div', { className: msg.err ? 'rt-err' : 'rt-foot' }, msg.err || msg.ok) : null,
         h('div', { className: 'rt-r2-scroll' },
           h('section', { className: 'rt-r2-section', id: 'rt-r2-assets' },
-            h('h2', { className: 'rt-r2-h2' }, '一、资产归属证明'),
-            proofSection('1.1 互联网资产归属证明', report.asset_proof && report.asset_proof.internet),
-            proofSection('1.2 内网入口资产归属证明', report.asset_proof && report.asset_proof.internal_entry)),
+            h('h2', { className: 'rt-r2-h2' }, "1. Asset ownership proof"),
+            proofSection("1.1 Internet asset ownership proof", report.asset_proof && report.asset_proof.internet),
+            proofSection("1.2 Intranet entry asset ownership proof", report.asset_proof && report.asset_proof.internal_entry)),
           h('section', { className: 'rt-r2-section', id: 'rt-r2-scores' },
-            h('h2', { className: 'rt-r2-h2' }, '二、得分汇总表'),
-            table(['阶段', '计分项', '得分'], (report.stage_summary || []).map((s) => [s.name, s.count, '+' + s.points])),
+            h('h2', { className: 'rt-r2-h2' }, "2. Score summary table"),
+            table(["Phase", "Scoring items", "Score"], (report.stage_summary || []).map((s) => [s.name, s.count, '+' + s.points])),
             (report.stage_summary || []).map(stageSection)),
           h('section', { className: 'rt-r2-section', id: 'rt-r2-repro' },
-            h('h2', { className: 'rt-r2-h2' }, '三、得分点复现'),
-            h('h3', { className: 'rt-r2-h3' }, '3.1 互联网资产得分复现'),
-            (report.repro && report.repro.internet || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, '无互联网资产得分项。') : reproList(report.repro.internet, '3.1.', 'internet'),
-            h('h3', { className: 'rt-r2-h3' }, '3.2 互联网边界突破复现'),
-            (report.repro && report.repro.boundary || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, '无边界突破得分项。') : reproList(report.repro.boundary, '3.2.', 'boundary'),
-            h('h3', { className: 'rt-r2-h3' }, '3.3 内网资产得分复现'),
-            (report.repro && report.repro.internal_segments || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, '无内网资产得分项。') : reproList(report.repro.internal_segments, '3.3.', 'internal'))))
+            h('h2', { className: 'rt-r2-h2' }, "3. Scoring item reproduction"),
+            h('h3', { className: 'rt-r2-h3' }, "3.1 Internet asset scoring reproduction"),
+            (report.repro && report.repro.internet || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, "No internet asset scoring items.") : reproList(report.repro.internet, '3.1.', 'internet'),
+            h('h3', { className: 'rt-r2-h3' }, "3.2 Internet boundary breach reproduction"),
+            (report.repro && report.repro.boundary || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, "No boundary breach scoring items.") : reproList(report.repro.boundary, '3.2.', 'boundary'),
+            h('h3', { className: 'rt-r2-h3' }, "3.3 Intranet asset scoring reproduction"),
+            (report.repro && report.repro.internal_segments || []).length === 0 ? h('div', { className: 'rt-r2-empty' }, "No intranet asset scoring items.") : reproList(report.repro.internal_segments, '3.3.', 'internal'))))
     }
 
 
@@ -2200,7 +2201,7 @@ window.__ModuleLoader__.load({
         if (!eng) return
         setBusy(true); setMsg(null)
         api({ op: 'scoreReport', engagement: eng }).then((r) => {
-          if (!r || r.ok === false) { setBusy(false); setErr((r && r.error) || '生成失败'); return }
+          if (!r || r.ok === false) { setBusy(false); setErr((r && r.error) || "Generation failed"); return }
           /* 老 host 只给平铺条目、不给阶段分组（或阶段行缺失）：自己按阶段分组，
              否则报告页会误报"还没有可交付的成果"。分组数据取自 scoreChain。 */
           if ((!r.stages || r.stages.length === 0) && (r.items || []).length > 0) {
@@ -2235,8 +2236,8 @@ window.__ModuleLoader__.load({
           a.download = 'report-' + safe + '.md'
           a.click()
           URL.revokeObjectURL(url)
-          setMsg({ ok: '已下载：' + label })
-        } catch (e) { setMsg({ err: '下载失败：' + ((e && e.message) || e) }) }
+          setMsg({ ok: "Downloaded:" + label })
+        } catch (e) { setMsg({ err: "Download failed:" + ((e && e.message) || e) }) }
       }
 
       const items = (data && data.items) || []
@@ -2256,14 +2257,14 @@ window.__ModuleLoader__.load({
       const gapItems = items.filter((x) => x.incomplete === true || (Array.isArray(x.gaps) && x.gaps.length > 0))
       const gapPreview = gapItems.slice(0, 12).map((x) => h('div', {
         key: 'gap' + x.id, className: 'rt-rep-missing', style: { marginBottom: 4 },
-      }, '#' + x.seq + ' ' + x.point_name + ' · ' + (x.target || x.asset_ip || '未标目标') + '：'
-        + ((x.gaps || []).join('；') || '缺少复现材料')))
+      }, '#' + x.seq + ' ' + x.point_name + ' · ' + (x.target || x.asset_ip || "Target not labeled") + ": "
+        + ((x.gaps || []).join("; ") || "Missing reproduction material")))
       /* 面板里的四段式全文：与下载/导出的 Markdown 同源。
          去掉 HTML 锚点（Markdown 组件不解析）与图片行（面板里走卡片视图的 ShotStrip），
          避免把 `![证据](shots/x.png)` 当普通段落显示。 */
       const fullText = mdText
         .replace(/^<a id="[^"]*"><\/a>\s*$/gm, '')
-        .replace(/^!\[[^\]]*\]\([^)]*\)\s*$/gm, '> 证据截图见下方卡片视图或导出包。')
+        .replace(/^!\[[^\]]*\]\([^)]*\)\s*$/gm, "> See the card view below or the export bundle for evidence screenshots.")
       const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮', '⑯', '⑰', '⑱', '⑲', '⑳']
 
       /* 每项一条，平铺不折叠：目标 → 拿到什么 → 复现请求（可直接粘进 Yakit）→ 响应 */
@@ -2271,146 +2272,146 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rt-rep-head' },
           h('span', { className: 'rt-rep-idx' }, String(x.seq)),
           h('span', { className: 'rt-rep-name' }, x.point_name),
-          h('span', { className: 'rt-flow-pts' }, '+' + x.points + ' 分'),
-          x.nth_of_point > 1 ? h('span', { className: 'rt-tag' }, '同类第 ' + x.nth_of_point + ' 次') : null,
+          h('span', { className: 'rt-flow-pts' }, '+' + x.points + " pts"),
+          x.nth_of_point > 1 ? h('span', { className: 'rt-tag' }, "Same-type No. " + x.nth_of_point + " times") : null,
           h('div', { className: 'rt-spacer' }),
           h('button', {
             className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
-            onClick: () => copy((x.requests || []).map((v) => v.request || '').filter(Boolean).join('\n\n'), '第 ' + x.seq + ' 项请求'),
-          }, '复制请求')),
+            onClick: () => copy((x.requests || []).map((v) => v.request || '').filter(Boolean).join('\n\n'), "No. " + x.seq + " requests"),
+          }, "Copy request")),
         h('div', { className: 'rt-rep-meta' },
-          h('span', null, h('b', null, '目标 ')), h('span', { className: 'rt-mono' }, x.target || x.asset_ip || '—')),
-        x.gained ? h('div', { className: 'rt-rep-meta' }, h('b', null, '拿到 '), h('span', null, x.gained)) : null,
-        x.vuln ? h('div', { className: 'rt-rep-meta' }, h('b', null, '利用漏洞 '),
+          h('span', null, h('b', null, "Target ")), h('span', { className: 'rt-mono' }, x.target || x.asset_ip || '—')),
+        x.gained ? h('div', { className: 'rt-rep-meta' }, h('b', null, "Gained "), h('span', null, x.gained)) : null,
+        x.vuln ? h('div', { className: 'rt-rep-meta' }, h('b', null, "Exploit vulnerability "),
           h('span', null, [x.vuln.cve, x.vuln.title].filter(Boolean).join(' ')
-            + (x.vuln_source === 'step' ? '（关联自攻击步骤）' : ''))) : null,
-        x.evidence ? h('div', { className: 'rt-rep-meta' }, h('b', null, '结果 '),
+            + (x.vuln_source === 'step' ? " (linked from attack steps)" : ''))) : null,
+        x.evidence ? h('div', { className: 'rt-rep-meta' }, h('b', null, "Result "),
           h('span', null, String(x.evidence).replace(/\n+/g, ' '))) : null,
-        x.recorded_at ? h('div', { className: 'rt-rep-meta' }, h('b', null, '取得时间 '),
-          h('span', null, fmt(x.recorded_at) + (x.recorded_by ? '（' + (ROLE_LABEL[x.recorded_by] || x.recorded_by) + '）' : ''))) : null,
+        x.recorded_at ? h('div', { className: 'rt-rep-meta' }, h('b', null, "Obtained at "),
+          h('span', null, fmt(x.recorded_at) + (x.recorded_by ? "(" + (ROLE_LABEL[x.recorded_by] || x.recorded_by) + ")" : ''))) : null,
         h(ShotStrip, { eng: eng, shots: x.shots, total: x.shot_total,
-          title: '证据截图' + ((x.shots || []).length > 0 ? '' : '') }),
+          title: "Evidence screenshot" + ((x.shots || []).length > 0 ? '' : '') }),
         /* ── 复现步骤：动作记录（含实际命令与回显）+ 凭据 + 隧道 + WebShell ─────
            报告的交付价值全在这块：账号密码怎么来的、隧道怎么搭的，用户照着就能复现。 */
         h('details', { className: 'rt-rep-trace', open: x.incomplete === true || (x.steps || []).length === 0 },
           h('summary', { className: 'rt-rep-trace-head', style: { cursor: 'pointer' } },
-            h('span', { className: 'rt-rep-trace-title' }, '复现步骤（点击展开）'),
-            (x.steps || []).length ? h('span', { className: 'rt-tag' }, (x.steps || []).length + ' 个动作') : null,
-            (x.credentials || []).length ? h('span', { className: 'rt-tag' }, (x.credentials || []).length + ' 条凭据') : null,
-            (x.tunnels || []).length ? h('span', { className: 'rt-tag' }, (x.tunnels || []).length + ' 条隧道') : null,
-            x.incomplete ? h('span', { className: 'rt-tag rt-tag-warn' }, '复现材料待补') : h('span', { className: 'rt-tag rt-tag-live' }, '可复现')),
+            h('span', { className: 'rt-rep-trace-title' }, "Reproduction steps (click to expand)"),
+            (x.steps || []).length ? h('span', { className: 'rt-tag' }, (x.steps || []).length + " actions") : null,
+            (x.credentials || []).length ? h('span', { className: 'rt-tag' }, (x.credentials || []).length + " credentials") : null,
+            (x.tunnels || []).length ? h('span', { className: 'rt-tag' }, (x.tunnels || []).length + " tunnels") : null,
+            x.incomplete ? h('span', { className: 'rt-tag rt-tag-warn' }, "Reproduction material incomplete") : h('span', { className: 'rt-tag rt-tag-live' }, "Reproducible")),
           h('div', { style: { paddingTop: 6 } },
           x.how ? h('div', { className: 'rt-rep-trace-how' }, x.how) : null,
           (x.steps || []).length === 0
             ? h('div', { className: 'rt-rep-missing' },
-                '本条未关联动作步骤，复现入口见上方「复现」。需要补记动作时用 redteam_chain_add（title / detail / tool / result），记分时也可带 point_code + evidence 一次完成。')
+                "This entry has no linked action steps; see \"Reproduction\" above for the reproduction entry. To record actions, use redteam_chain_add (title / detail / tool / result); scoring can also include point_code + evidence to do both at once.")
             : (x.steps || []).map((s, si) => h('div', { key: 's' + s.id, className: 'rt-rep-step' },
                 h('div', { className: 'rt-rep-step-head' },
                   h('span', { className: 'rt-rep-step-no' }, String(si + 1)),
-                  h('span', { className: 'rt-rep-step-title' }, s.title || '(未命名动作)'),
+                  h('span', { className: 'rt-rep-step-title' }, s.title || "(unnamed action)"),
                   s.agent ? h('span', { className: 'rt-tag' }, ROLE_LABEL[s.agent] || s.agent) : null,
                   s.stage_code ? h('span', { className: 'rt-tag' }, s.stage_code) : null,
-                  s.inferred ? h('span', { className: 'rt-tag' }, '按同资产推断') : null,
+                  s.inferred ? h('span', { className: 'rt-tag' }, "Inferred from same asset") : null,
                   h('div', { className: 'rt-spacer' }),
                   s.recorded_at ? h('span', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' } }, fmt(s.recorded_at)) : null),
                 s.detail ? h('div', { className: 'rt-rep-step-detail' }, s.detail) : null,
                 h('div', { className: 'rt-rep-step-cmd' },
-                  h('b', null, '执行 '),
+                  h('b', null, "Execute "),
                   s.tool
                     ? h('span', { className: 'rt-mono' }, s.tool)
-                    : h('span', { style: { color: 'var(--dsw-alias-state-warn-primary, #f59e0b)' } }, '未记录实际命令（redteam_chain_add 的 tool）')),
+                    : h('span', { style: { color: 'var(--dsw-alias-state-warn-primary, #f59e0b)' } }, "Actual command not recorded (redteam_chain_add's tool)")),
                 s.tool ? h('div', { style: { marginTop: 3 } },
                   h('button', {
                     className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
-                    onClick: () => copy(String(s.tool), '第 ' + (si + 1) + ' 步命令'),
-                  }, '复制命令')) : null,
-                s.result ? h('div', { className: 'rt-rep-step-result' }, h('b', null, '结果 '), String(s.result).replace(/\n+/g, ' ')) : null,
-                s.evidence_ref ? h('div', { className: 'rt-rep-step-result' }, h('b', null, '证据 '), h('span', { className: 'rt-mono' }, s.evidence_ref)) : null)),
+                    onClick: () => copy(String(s.tool), "No. " + (si + 1) + " commands"),
+                  }, "Copy command")) : null,
+                s.result ? h('div', { className: 'rt-rep-step-result' }, h('b', null, "Result "), String(s.result).replace(/\n+/g, ' ')) : null,
+                s.evidence_ref ? h('div', { className: 'rt-rep-step-result' }, h('b', null, "Evidence "), h('span', { className: 'rt-mono' }, s.evidence_ref)) : null)),
           /* 账号密码怎么来的：凭据的来源 + 取得方式 */
           (x.credentials || []).length
             ? h('div', { className: 'rt-rep-src' },
-                h('div', { className: 'rt-rep-src-title' }, '拿到的凭据（来源可追溯）'),
+                h('div', { className: 'rt-rep-src-title' }, "Credentials obtained (source traceable)"),
                 (x.credentials || []).map((c) => h('div', { key: 'c' + c.id, className: 'rt-kv' },
                   h('b', { className: 'rt-mono', style: { minWidth: 120 } }, c.host || '—'),
-                  h('span', null, (c.username || '(无用户名)') + ' / ' + (c.secret_type || 'password')
-                    + (c.privilege ? ' · 权限 ' + c.privilege : '')
-                    + ' · 来源 ' + (c.source || '未标注')
-                    + (c.tool ? ' · 取得方式 ' + String(c.tool).replace(/\n+/g, ' ').slice(0, 160) : '')))))
+                  h('span', null, (c.username || "(no username)") + ' / ' + (c.secret_type || 'password')
+                    + (c.privilege ? " · Privilege " + c.privilege : '')
+                    + " · Source " + (c.source || "Not labeled")
+                    + (c.tool ? " · Obtained via " + String(c.tool).replace(/\n+/g, ' ').slice(0, 160) : '')))))
             : null,
           /* 隧道怎么搭的 */
           (x.tunnels || []).length
             ? h('div', { className: 'rt-rep-src' },
-                h('div', { className: 'rt-rep-src-title' }, '用到的隧道 / 通道'),
+                h('div', { className: 'rt-rep-src-title' }, "Tunnel / channel used"),
                 (x.tunnels || []).map((t) => h('div', { key: 't' + t.id, className: 'rt-kv' },
                   h('b', { className: 'rt-mono', style: { minWidth: 120 } }, (t.kind || 'socks5') + ' ' + (t.listen || '')),
-                  h('span', null, '入口 ' + (t.entry || '未登记')
-                    + (t.reach ? ' · 可达 ' + t.reach : '')
-                    + ' · 目标侧 ' + (t.entry_kind || '未声明')
-                    + (t.legit === false ? ' · ⚠️ 不算跨越靶标边界' : '')
+                  h('span', null, "Entry " + (t.entry || "Not registered")
+                    + (t.reach ? " · Reachable " + t.reach : '')
+                    + " · Target side " + (t.entry_kind || "Not declared")
+                    + (t.legit === false ? " · ⚠️ does not cross the target boundary" : '')
                     + (t.status ? ' · ' + t.status : '')
-                    + (t.command ? ' · 命令 ' + String(t.command).replace(/\n+/g, ' ').slice(0, 160) : '')))))
+                    + (t.command ? " · Command " + String(t.command).replace(/\n+/g, ' ').slice(0, 160) : '')))))
             : null,
           (x.webshells || []).length
             ? h('div', { className: 'rt-rep-src' },
-                h('div', { className: 'rt-rep-src-title' }, '用到的 WebShell'),
+                h('div', { className: 'rt-rep-src-title' }, "WebShell used"),
                 (x.webshells || []).map((w) => h('div', { key: 'w' + w.id, className: 'rt-kv' },
                   h('b', { className: 'rt-mono', style: { minWidth: 120 } }, w.shell_type || 'shell'),
                   h('span', null, (w.url || ''),
-                    w.pass_key ? h(React.Fragment, null, ' · 口令/密钥 ', h(SecretText, { value: w.pass_key })) : null,
-                    (w.privilege ? ' · 权限 ' + w.privilege : '') + (w.status ? ' · ' + w.status : '')))))
+                    w.pass_key ? h(React.Fragment, null, " · Password/key ", h(SecretText, { value: w.pass_key })) : null,
+                    (w.privilege ? " · Privilege " + w.privilege : '') + (w.status ? ' · ' + w.status : '')))))
             : null,
           /* 攻击文件：报告复现要能落到具体脚本/POC/EXP，而不只是说"工具已跑过" */
           (x.attack_files || []).length
             ? h('div', { className: 'rt-rep-src' },
-                h('div', { className: 'rt-rep-src-title' }, '攻击文件（可复现路径）'),
+                h('div', { className: 'rt-rep-src-title' }, "Attack files (reproducible paths)"),
                 (x.attack_files || []).map((f) => h('div', { key: 'f' + f.id, className: 'rt-kv' },
-                  h('b', { className: 'rt-mono', style: { minWidth: 120 } }, f.name || '文件'),
+                  h('b', { className: 'rt-mono', style: { minWidth: 120 } }, f.name || "File"),
                   h('span', null,
                     (f.kind ? ' · ' + f.kind : '')
                     + (f.description ? ' · ' + f.description : '')
                     + ' · ',
                     h('span', { className: 'rt-mono' }, f.path || '')))))
             : null,
-          (x.gaps || []).length ? h('div', { className: 'rt-rep-missing' }, '复现材料：' + x.gaps.join('；')) : null),
+          (x.gaps || []).length ? h('div', { className: 'rt-rep-missing' }, "Reproduction material:" + x.gaps.join("; ")) : null),
         (x.requests || []).length === 0
-          ? h('div', { className: 'rt-rep-missing' }, '本条没有原始 HTTP 报文（该成果经命令行/其他协议取得，复现入口见上方「复现步骤」）')
+          ? h('div', { className: 'rt-rep-missing' }, "This entry has no raw HTTP message (the result was obtained via CLI/another protocol; see \"Reproduction steps\" above)")
           : (x.requests || []).map((r, ri) => h('div', { key: 'q' + ri, className: 'rt-rep-req' },
               h('div', { className: 'rt-rep-req-head' },
-                h('span', null, '复现请求 ' + (ri + 1) + (r.source === 'auto' ? '（按目标路径自动匹配，请核对）' : '')),
+                h('span', null, "Reproduction request " + (ri + 1) + (r.source === 'auto' ? " (auto-matched by target path; please verify)" : '')),
                 h('span', { className: 'rt-tag' }, (r.method || 'GET') + ' ' + (r.status === null || r.status === undefined ? '' : r.status)),
                 h('div', { className: 'rt-spacer' }),
                 h('button', {
                   className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
-                  onClick: () => copy(String(r.request || ''), '请求 ' + (ri + 1)),
-                }, '复制到 Yakit')),
+                  onClick: () => copy(String(r.request || ''), "Request " + (ri + 1)),
+                }, "Copy to Yakit")),
               h('pre', { className: 'rt-rep-http' }, r.request || ((r.method || 'GET') + ' ' + (r.url || '') + ' HTTP/1.1')),
               r.response ? h('div', null,
-                h('div', { className: 'rt-rep-req-head' }, h('span', null, '响应摘要')),
+                h('div', { className: 'rt-rep-req-head' }, h('span', null, "Response summary")),
                 h('pre', { className: 'rt-rep-http', style: { maxHeight: 160 } }, String(r.response).slice(0, 1600))) : null)),
-        x.note ? h('div', { className: 'rt-rep-meta' }, h('b', null, '备注 '), h('span', null, x.note)) : null))
+        x.note ? h('div', { className: 'rt-rep-meta' }, h('b', null, "Notes "), h('span', null, x.note)) : null))
 
       return h('div', { className: 'rt-main' },
         h('div', { className: 'rt-toolbar' },
-          h('span', { style: { fontWeight: 600 } }, '红队得分报告（四段式）'),
-          summary ? h('span', { className: 'rt-tag rt-tag-live' }, '合计 ' + summary.points + ' 分') : null,
-          summary ? h('span', { className: 'rt-tag' }, summary.count + ' 项得分') : null,
+          h('span', { style: { fontWeight: 600 } }, "Red Team Score Report (four sections)"),
+          summary ? h('span', { className: 'rt-tag rt-tag-live' }, "Total " + summary.points + " pts") : null,
+          summary ? h('span', { className: 'rt-tag' }, summary.count + " scoring items") : null,
           summary ? h('span', { className: 'rt-tag' + (summary.missingRequests ? '' : ' rt-tag-live') },
-            summary.withRequests + '/' + summary.count + ' 项带原始请求') : null,
+            summary.withRequests + '/' + summary.count + " items with raw requests") : null,
           summary ? h('span', {
             className: 'rt-tag' + (summary.incomplete ? ' rt-tag-warn' : ' rt-tag-live'),
-            title: '复现链是否完整：有攻击步骤、写了实际命令、关联了漏洞/凭据/隧道',
-          }, '可复现 ' + (summary.count - (summary.incomplete || 0)) + '/' + summary.count) : null,
+            title: "Whether the reproduction chain is complete: has attack steps, records actual commands, links vulnerabilities/credentials/tunnels",
+          }, "Reproducible " + (summary.count - (summary.incomplete || 0)) + '/' + summary.count) : null,
           summary && summary.serviceCappedExcluded
             ? h('span', {
                 className: 'rt-tag rt-tag-warn',
-                title: (summary.serviceCapped || []).map((x) => (x.service || '') + '｜' + (x.point_name || '')).join('\n')
-                  || '同一资产同一端口的重复账号/数据库权限命中：服务已拿满，不计分、不进报告',
-              }, '同服务已拿满不计分 ' + summary.serviceCappedExcluded)
+                title: (summary.serviceCapped || []).map((x) => (x.service || '') + " | " + (x.point_name || '')).join('\n')
+                  || "Duplicate account/database privilege hits on the same asset+port: service already maxed out, not scored, excluded from the report",
+              }, "Same service maxed out, not scored " + summary.serviceCappedExcluded)
             : null,
           h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn', disabled: busy || !mdText, onClick: () => copy(mdText, '整份报告') }, '复制全文'),
-          h('button', { className: 'rt-btn', disabled: busy || !mdText, onClick: () => download(mdText, (data && data.target) || eng) }, '下载 .md'),
-          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? '生成中…' : '重新生成')),
+          h('button', { className: 'rt-btn', disabled: busy || !mdText, onClick: () => copy(mdText, "Full report") }, "Copy full text"),
+          h('button', { className: 'rt-btn', disabled: busy || !mdText, onClick: () => download(mdText, (data && data.target) || eng) }, "Download .md"),
+          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? "Generating…" : "Regenerate")),
         msg ? h('div', { className: msg.err ? 'rt-err' : 'rt-foot' }, msg.err || msg.ok) : null,
         err ? h('div', { className: 'rt-err' }, err) : null,
         gapItems.length
@@ -2419,20 +2420,20 @@ window.__ModuleLoader__.load({
               style: { margin: '0 0 8px', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 6, padding: '6px 8px' },
             },
               h('summary', { style: { cursor: 'pointer', fontWeight: 600 } },
-                '复现缺口 ' + gapItems.length + ' 项（点击看要补什么）'),
+                "Reproduction gaps " + gapItems.length + " items (click to see what to add)"),
               h('div', { style: { marginTop: 6, maxHeight: 220, overflow: 'auto' } },
                 gapPreview,
                 gapItems.length > 12
-                  ? h('div', { className: 'rt-foot' }, '仅列前 12 项；其余见下方每条卡片与导出的报告。')
+                  ? h('div', { className: 'rt-foot' }, "Only the first 12 items are listed; see the cards below and the exported report for the rest.")
                   : null))
-          : h('div', { className: 'rt-foot', style: { marginBottom: 6 } }, '复现材料已齐：每条都有步骤/命令或原始请求。'),
+          : h('div', { className: 'rt-foot', style: { marginBottom: 6 } }, "Reproduction material complete: every entry has steps/commands or a raw request."),
         h('div', { className: 'rt-body', style: { overflow: 'auto' } },
           h('details', { className: 'rt-rep-full', style: { margin: '0 0 10px' } },
             h('summary', { className: 'rt-rep-trace-head', style: { cursor: 'pointer', fontWeight: 600 } },
-              '详细报告查看（资产证明 / 得分汇总 / 凭据汇总 / 得分点复现）'),
+              "Detailed report (asset proof / score summary / credential summary / scoring item reproduction)"),
             h('div', { className: 'rt-rep-full-body' },
               h('div', { className: 'rt-rep-full-head' },
-                h('span', { style: { fontWeight: 600 } }, '详细报告查看 · 全屏预览'),
+                h('span', { style: { fontWeight: 600 } }, "Detailed report · fullscreen preview"),
                 h('div', { className: 'rt-spacer' }),
                 h('button', {
                   className: 'rt-btn',
@@ -2440,15 +2441,15 @@ window.__ModuleLoader__.load({
                     const d = e.currentTarget.closest('details')
                     if (d) d.open = false
                   },
-                }, '关闭')),
+                }, "Close")),
               h('div', { className: 'rt-foot', style: { padding: '4px 0' } },
-                '这是下载/导出的同一份 Markdown；截图请在卡片视图或导出包查看。'),
+                "This is the same Markdown as the download/export; view screenshots in the card view or export bundle."),
               h(Markdown, { className: 'rt-markdown', text: fullText }))),
           stages.length
             ? h('div', { className: 'rt-rep-list' },
                 h('div', { className: 'rt-rep-tools' },
-                  h('button', { className: 'rt-btn', onClick: () => collapse.setAll(stages.map((s) => 'st:' + s.code), true) }, '全部展开'),
-                  h('button', { className: 'rt-btn', onClick: () => collapse.setAll(stages.map((s) => 'st:' + s.code), false) }, '全部折叠')),
+                  h('button', { className: 'rt-btn', onClick: () => collapse.setAll(stages.map((s) => 'st:' + s.code), true) }, "Expand all"),
+                  h('button', { className: 'rt-btn', onClick: () => collapse.setAll(stages.map((s) => 'st:' + s.code), false) }, "Collapse all")),
                 stages.map((st) => {
                   const open = collapse.isOpen('st:' + st.code, false)
                   const toggle = collapse.toggle('st:' + st.code, false)
@@ -2463,24 +2464,24 @@ window.__ModuleLoader__.load({
                       h('span', { className: 'rt-sec-caret' }, open ? '▾' : '▸'),
                       h('span', { className: 'rt-rep-no', style: { background: st.color } }, CIRCLED[st.ordinal - 1] || st.ordinal),
                       h('span', { className: 'rt-rep-stage-name' }, st.name),
-                      h('span', { className: 'rt-rep-stage-n' }, st.items.length + ' 项'),
+                      h('span', { className: 'rt-rep-stage-n' }, st.items.length + " items"),
                       h('div', { className: 'rt-spacer' }),
                       h('span', { className: 'rt-rep-pts', style: { background: st.color + '22', color: st.color, borderColor: st.color + '66' } },
-                        '+' + st.points + ' 分'),
-                      h('span', { className: 'rt-ap-cum' }, '累计 ' + st.cumulative + ' 分')),
+                        '+' + st.points + " pts"),
+                      h('span', { className: 'rt-ap-cum' }, "Cumulative " + st.cumulative + " pts")),
                     open ? h('div', { className: 'rt-rep-body' }, st.items.map(card)) : null)
                 }))
-            : (data === null ? h('div', { className: 'rt-empty' }, '加载中…')
+            : (data === null ? h('div', { className: 'rt-empty' }, "Loading…")
                 : h('div', { className: 'rt-empty' },
-                    h('div', null, '还没有可交付的成果。'),
+                    h('div', null, "No deliverable results yet."),
                     h('div', { style: { marginTop: 6, fontSize: 12 } },
-                      '本报告只收录"拿到了分"的成果；没有得分的漏洞不进报告。拿到成果后用 redteam_score_hit 记分（目标资产 + 拿到的东西），并补 redteam_http_evidence_add 以便复现。')))),
+                      "This report only includes \"scored\" results; unscored vulnerabilities are excluded. After gaining a result, score it with redteam_score_hit (target asset + what was gained) and add redteam_http_evidence_add for reproduction.")))),
         h('div', { className: 'rt-foot' },
-          h('span', null, '口径：只收录得分成果；下载/复制的 Markdown 按「资产证明 → 得分汇总 → 凭据汇总 → 得分点复现」组织；凭据默认脱敏')))
+          h('span', null, "Scope: only scored results are included; downloaded/copied Markdown is organized as \"Asset proof → Score summary → Credential summary → Scoring item reproduction\"; credentials are masked by default")))
     }
 
     /* ---------------------------------------------------------- 攻击文件 */
-    const FILE_KIND = { poc: 'POC', exp: 'EXP', script: '脚本', wordlist: '字典', other: '其他' }
+    const FILE_KIND = { poc: 'POC', exp: 'EXP', script: "Script", wordlist: "Dictionary", other: "Other" }
 
     function AttackFilesTab(props) {
       const eng = props.engagement
@@ -2496,7 +2497,7 @@ window.__ModuleLoader__.load({
         setBusy(true)
         api({ op: 'attackFiles', engagement: eng }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setErr((r && r.error) || '读取失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Failed to read"); return }
           setErr(null)
           setFolders(r.items || [])
         }, (e) => { setBusy(false); setErr(String((e && e.message) || e)) })
@@ -2508,7 +2509,7 @@ window.__ModuleLoader__.load({
         setDetail(null)
         api({ op: 'readAttackFile', engagement: eng, id: f.id }).then((r) => {
           if (r && r.ok) setDetail(r)
-          else setErr((r && r.error) || '读取失败')
+          else setErr((r && r.error) || "Failed to read")
         }, (e) => setErr(String((e && e.message) || e)))
       }
 
@@ -2533,42 +2534,42 @@ window.__ModuleLoader__.load({
           fileNodes.push(h('div', {
             key: 'ad' + f.id, className: 'rt-vrow', style: { cursor: 'default', gridTemplateColumns: '1fr' },
           }, h('div', { className: 'rt-vdetail' },
-            h(MetaBlock, { title: '文件信息', rows: [
-              ['名称', h('span', { className: 'rt-mono' }, detail.name || '—')],
-              ['类型', FILE_KIND[detail.kind] || detail.kind || '—'],
-              ['目标', folder.target || '—'],
-              ['路径', h('span', { className: 'rt-mono' }, detail.path || '—')],
-              ['效果', detail.evidence || '—'],
-              ['记录', fmt(detail.created_at) + (detail.created_by ? ' · ' + detail.created_by : '')],
+            h(MetaBlock, { title: "File info", rows: [
+              ["Name", h('span', { className: 'rt-mono' }, detail.name || '—')],
+              ["Type", FILE_KIND[detail.kind] || detail.kind || '—'],
+              ["Target", folder.target || '—'],
+              ["Path", h('span', { className: 'rt-mono' }, detail.path || '—')],
+              ["Effect", detail.evidence || '—'],
+              ["Record", fmt(detail.created_at) + (detail.created_by ? ' · ' + detail.created_by : '')],
             ] }),
-            h('div', { className: 'rt-summary-muted', style: { margin: '7px 0 3px' } }, '文件内容'),
+            h('div', { className: 'rt-summary-muted', style: { margin: '7px 0 3px' } }, "File content"),
             h('div', { className: 'rt-file-preview' },
               /\.md$/i.test(detail.name || detail.path || '')
                 ? h(Markdown, {
-                    className: 'rt-markdown rt-md-view', text: detail.content || '（空）',
+                    className: 'rt-markdown rt-md-view', text: detail.content || "(empty)",
                     style: { border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 6, maxHeight: '40vh' },
                   })
-                : h('pre', { className: 'rt-md', style: { border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 6, maxHeight: '40vh', padding: '10px 12px' } }, detail.content || '（空）')))))
+                : h('pre', { className: 'rt-md', style: { border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 6, maxHeight: '40vh', padding: '10px 12px' } }, detail.content || "(empty)")))))
         }
         rows.push(h(Section, {
           key: 'sec:' + folder.folder, tone: 'folder', title: folder.folder + '/',
-          count: folder.count + ' 个文件',
+          count: folder.count + " files",
           open: collapse.isOpen(fKey, true), onToggle: collapse.toggle(fKey, true),
-        }, fileNodes.length ? fileNodes : h('div', { className: 'rt-atest-meta' }, '（空）')))
+        }, fileNodes.length ? fileNodes : h('div', { className: 'rt-atest-meta' }, "(empty)")))
       }
 
       const total = folders.reduce((n, f) => n + f.count, 0)
       return h('div', { className: 'rt-main' },
         h('div', { className: 'rt-toolbar' },
-          h('span', { style: { fontWeight: 600 } }, '攻击文件'),
-          h('span', { className: 'rt-tag' }, folders.length + ' 个目标 / ' + total + ' 个文件'),
+          h('span', { style: { fontWeight: 600 } }, "Attack files"),
+          h('span', { className: 'rt-tag' }, folders.length + " targets / " + total + " files"),
           h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? '刷新中…' : '刷新')),
+          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? "Refreshing…" : "Refresh")),
         err ? h('div', { className: 'rt-err' }, err) : null,
         h('div', { className: 'rt-table' },
           rows,
-          !folders.length ? h('div', { className: 'rt-empty' }, '暂无攻击文件（打通的脚本/POC/EXP 会按目标文件夹出现在这里）') : null),
-        h('div', { className: 'rt-foot' }, h('span', null, '目录：attack-files/<IP|URL主机|C段>/ ｜ 只收录实际生效的文件')))
+          !folders.length ? h('div', { className: 'rt-empty' }, "No attack files yet (scripts/POC/EXP that worked appear here grouped by target folder)") : null),
+        h('div', { className: 'rt-foot' }, h('span', null, "Directory: attack-files/<IP|URL host|C-block>/ | only files that actually worked are included")))
     }
 
     /* ---------------------------------------------------------- 知识库（POC/EXP，全局共享） */
@@ -2577,8 +2578,8 @@ window.__ModuleLoader__.load({
      * 命中就展开拿全文（可直接复制去用），没有就说明要去互联网找或自己搓，验证后回填。
      * 这里是**全局**的：不随靶标切换，一个靶标沉淀的通用 POC 后面所有靶标都能用。
      */
-    const POC_KIND_LABEL = { poc: 'POC', exp: 'EXP', script: '脚本', template: '模板', payload: '载荷' }
-    const POC_SOURCE_LABEL = { web: '互联网', self: '手搓', manual: '人工', 'nuclei-template': 'nuclei 模板', kb: '知识库' }
+    const POC_KIND_LABEL = { poc: 'POC', exp: 'EXP', script: "Script", template: "Template", payload: "Payload" }
+    const POC_SOURCE_LABEL = { web: "Internet", self: "Hand-crafted", manual: "Manual", 'nuclei-template': "Nuclei templates", kb: "Knowledge base" }
 
     function KnowledgeTab(props) {
       const refreshKey = props.refreshKey || 0
@@ -2611,7 +2612,7 @@ window.__ModuleLoader__.load({
         setBusy(true); setMsg(null)
         api(Object.assign({ op: 'pocSearch' }, params)).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setErr((r && r.error) || '读取失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Failed to read"); return }
           setErr(null); setData(r)
         }, (e) => { setBusy(false); setErr(String((e && e.message) || e)) })
       }
@@ -2637,7 +2638,7 @@ window.__ModuleLoader__.load({
         setOpenId(id); setDetail(null); setDetailBusy(true)
         api({ op: 'pocGet', id: id }).then((r) => {
           setDetailBusy(false)
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '读取失败' }); return }
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Failed to read" }); return }
           setDetail(r)
         }, (e) => { setDetailBusy(false); setMsg({ err: String((e && e.message) || e) }) })
       }
@@ -2647,8 +2648,8 @@ window.__ModuleLoader__.load({
         setMsg(okFlag ? { ok: message } : { err: message })
       })
       const useIt = (row) => {
-        api({ op: 'pocUse', id: row.id, used_on: '控制台手动标记' }).then(() => {
-          setMsg({ ok: '已记一次复用：' + row.title })
+        api({ op: 'pocUse', id: row.id, used_on: "Manually marked in console" }).then(() => {
+          setMsg({ ok: "Recorded one reuse:" + row.title })
           query()
         }, (e) => setMsg({ err: String((e && e.message) || e) }))
       }
@@ -2674,81 +2675,81 @@ window.__ModuleLoader__.load({
               x.cve ? h('span', { className: 'rt-tag rt-tag-passive' }, x.cve) : null,
               x.component ? h('span', { className: 'rt-tag' }, x.component) : null,
               x.verified === 1
-                ? h('span', { className: 'rt-tag rt-tag-live' }, '已验证')
-                : h('span', { className: 'rt-tag rt-tag-warn' }, '未验证')),
+                ? h('span', { className: 'rt-tag rt-tag-live' }, "Verified")
+                : h('span', { className: 'rt-tag rt-tag-warn' }, "Unverified")),
             h('div', { className: 'rt-spacer' }),
             h('span', { className: 'rt-tag' }, POC_SOURCE_LABEL[x.source] || x.source || '—'),
-            x.hit_count ? h('span', { className: 'rt-tag' }, '复用 ' + x.hit_count) : null),
+            x.hit_count ? h('span', { className: 'rt-tag' }, "Reused " + x.hit_count) : null),
           h('div', { className: 'rt-kb-summary' },
             h('div', { className: 'rt-kb-summary-line' },
               x.category ? h('span', { className: 'rt-tag rt-tag-passive' }, POC_CAT_NAME[x.category] || x.category) : null,
-              x.versions ? h('span', { className: 'rt-tag' }, '影响 ' + x.versions) : null,
+              x.versions ? h('span', { className: 'rt-tag' }, "Impact " + x.versions) : null,
               x.language ? h('span', { className: 'rt-tag' }, x.language) : null,
               x.tags ? h('span', { className: 'rt-summary-muted' }, x.tags) : null),
             h('div', { className: 'rt-summary-muted' },
-              [x.engagement_name || x.engagement_id ? '来源靶标 ' + (x.engagement_name || x.engagement_id) : null,
-                x.asset_target ? '资产 ' + x.asset_target : null,
-                x.found_by_agent ? '角色 ' + (ROLE_LABEL[x.found_by_agent] || x.found_by_agent) : null,
-                '建立 ' + fmt(x.created_at)].filter(Boolean).join(' · ')),
+              [x.engagement_name || x.engagement_id ? "Source target " + (x.engagement_name || x.engagement_id) : null,
+                x.asset_target ? "Assets " + x.asset_target : null,
+                x.found_by_agent ? "Role " + (ROLE_LABEL[x.found_by_agent] || x.found_by_agent) : null,
+                "Created " + fmt(x.created_at)].filter(Boolean).join(' · ')),
             x.source_url ? h('div', { className: 'rt-kb-source-line' },
-              '来源 ', h('a', { className: 'rt-link', href: x.source_url, target: '_blank', rel: 'noreferrer', title: x.source_url }, x.source_url)) : null),
+              "Source ", h('a', { className: 'rt-link', href: x.source_url, target: '_blank', rel: 'noreferrer', title: x.source_url }, x.source_url)) : null),
           isOpen
             ? h('div', { className: 'rt-kb-body' },
-                detailBusy && !d ? h('div', { className: 'rt-empty' }, '读取中…') : null,
+                detailBusy && !d ? h('div', { className: 'rt-empty' }, "Reading…") : null,
                 d ? h('div', null,
-                  h(MetaBlock, { title: '用法与说明', rows: [
-                    ['用法', d.usage ? h('pre', { className: 'rt-raw-pre', style: { maxHeight: 120 } }, d.usage) : '—'],
-                    ['说明', d.description || '—'],
-                    ['验证证据', d.verified_note || '—'],
-                    ['最近使用', d.used_on || '—'],
-                    ['落盘', d.path ? h('span', { className: 'rt-mono' }, d.path) : '—'],
-                    ['来源链接', d.source_url || '—'],
+                  h(MetaBlock, { title: "Usage & notes", rows: [
+                    ["Usage", d.usage ? h('pre', { className: 'rt-raw-pre', style: { maxHeight: 120 } }, d.usage) : '—'],
+                    ["Notes", d.description || '—'],
+                    ["Verification evidence", d.verified_note || '—'],
+                    ["Recently used", d.used_on || '—'],
+                    ["Stored", d.path ? h('span', { className: 'rt-mono' }, d.path) : '—'],
+                    ["Source link", d.source_url || '—'],
                   ] }),
                   h('div', { className: 'rt-kb-actions' },
-                    h('button', { className: 'rt-btn', disabled: !d.content, onClick: () => copy(d.content || '', 'POC 正文') }, '复制正文'),
-                    h('button', { className: 'rt-btn', onClick: () => useIt(x) }, '记一次复用'),
-                    d.source_url ? h('button', { className: 'rt-btn', onClick: () => copy(d.source_url, '来源链接') }, '复制来源') : null),
+                    h('button', { className: 'rt-btn', disabled: !d.content, onClick: () => copy(d.content || '', "POC body") }, "Copy body"),
+                    h('button', { className: 'rt-btn', onClick: () => useIt(x) }, "Record one reuse"),
+                    d.source_url ? h('button', { className: 'rt-btn', onClick: () => copy(d.source_url, "Source link") }, "Copy source") : null),
                   d.content
-                    ? h(RawFold, { label: '展开 POC 正文（' + d.content.length + ' 字）', text: d.content.length > 12000 ? d.content.slice(0, 12000) + '\n…（已截断，完整内容见落盘文件）' : d.content })
-                    : h('div', { className: 'rt-empty' }, '这条只有元数据，没有正文 —— 拿到正文后用 redteam_poc_update 补上'))
+                    ? h(RawFold, { label: "Expand POC body (" + d.content.length + " chars)", text: d.content.length > 12000 ? d.content.slice(0, 12000) + "\n…(truncated; see the saved file for full content)" : d.content })
+                    : h('div', { className: 'rt-empty' }, "This entry has only metadata and no body — after getting the body, fill it in with redteam_poc_update"))
                 : null)
             : null)
       }
 
       return h('div', { className: 'rt-main' },
         h('div', { className: 'rt-toolbar' },
-          h('span', { style: { fontWeight: 600 } }, '知识库 · POC / EXP'),
+          h('span', { style: { fontWeight: 600 } }, "Knowledge base · POC / EXP"),
           h('input', {
             className: 'rt-input', style: { flex: '1 1 150px', minWidth: 120 },
-            placeholder: '搜 CVE / 组件 / 关键字', value: q,
+            placeholder: "Search CVE / component / keyword", value: q,
             onChange: (e) => setQ(e.target.value),
             onKeyDown: (e) => { if (e.key === 'Enter') query() },
           }),
-          h('button', { className: 'rt-btn rt-btn-primary', disabled: busy, onClick: () => query() }, busy ? '检索中…' : '检索'),
-          h('span', { className: 'rt-tag' }, stats.total + ' 条'),
-          h('span', { className: 'rt-tag rt-tag-live' }, '已验证 ' + stats.verified),
-          h('span', { className: 'rt-tag' }, '累计复用 ' + (stats.reused || 0)),
+          h('button', { className: 'rt-btn rt-btn-primary', disabled: busy, onClick: () => query() }, busy ? "Searching…" : "Search"),
+          h('span', { className: 'rt-tag' }, stats.total + " entries"),
+          h('span', { className: 'rt-tag rt-tag-live' }, "Verified " + stats.verified),
+          h('span', { className: 'rt-tag' }, "Total reused " + (stats.reused || 0)),
           (stats.uncategorized || 0) > 0 && (stats.uncategorized || 0) !== stats.total
-            ? h('span', { className: 'rt-tag rt-tag-warn', title: '这些条目还没归类：智能体回填时用 redteam_poc_add 的 category 参数标一下' }, '未归类 ' + stats.uncategorized)
+            ? h('span', { className: 'rt-tag rt-tag-warn', title: "These entries are uncategorized: have the agent tag them with redteam_poc_add's category parameter when backfilling" }, "Uncategorized " + stats.uncategorized)
             : null,
-          tpl.total ? h('span', { className: 'rt-tag rt-tag-passive' }, '本机模板 ' + tpl.total) : null,
+          tpl.total ? h('span', { className: 'rt-tag rt-tag-passive' }, "Local templates " + tpl.total) : null,
           /* 当前筛选来源：跟随会话时点明是哪个靶标，并给一键回到全库 */
           engagement
             ? h('span', {
                 className: 'rt-tag rt-tag-live',
-                title: '只看这个靶标攒下的武器（跟随当前会话）；点一下回到全库',
+                title: "Show only weapons collected for this target (follows the current session); click again to return to the full library",
                 onClick: () => { setEngagement(''); query({ engagement: undefined }) },
-              }, '来源靶标 ' + engagement + ' ✕')
-            : h('span', { className: 'rt-tag rt-tag-passive', title: '当前显示全部靶标的知识库；面板跟随会话后会自动筛到对应单位' }, '全库共享'),
+              }, "Source target " + engagement + ' ✕')
+            : h('span', { className: 'rt-tag rt-tag-passive', title: "Currently showing the knowledge base for all targets; once the panel follows a session it filters to the matching unit" }, "Shared library"),
           h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn' + (grouped ? ' rt-btn-primary' : ''), title: '按归类分组显示 / 平铺显示', onClick: () => setGrouped(!grouped) }, grouped ? '按归类分组' : '平铺显示'),
-          h('button', { className: 'rt-btn', disabled: busy, onClick: () => query() }, busy ? '检索中…' : '刷新')),
+          h('button', { className: 'rt-btn' + (grouped ? ' rt-btn-primary' : ''), title: "Grouped by category / flat view", onClick: () => setGrouped(!grouped) }, grouped ? "Grouped by category" : "Flat view"),
+          h('button', { className: 'rt-btn', disabled: busy, onClick: () => query() }, busy ? "Searching…" : "Refresh")),
         /* 归类总览：点一下就是按该类筛选，一眼看清"哪类武器攒了多少、哪类还是空的" */
         h('div', { className: 'rt-kb-cats' },
           (stats.byCategory || []).filter((c) => c.n > 0).map((c) => h('span', {
             key: c.code,
             className: 'rt-concl-i' + (category === c.code ? ' on' : ''),
-            title: c.hint || ('筛选：' + (POC_CAT_NAME[c.code] || c.code)),
+            title: c.hint || ("Filter:" + (POC_CAT_NAME[c.code] || c.code)),
             onClick: () => {
               const next = category === c.code ? '' : c.code
               setCategory(next)
@@ -2756,48 +2757,48 @@ window.__ModuleLoader__.load({
             },
           },
             h('b', null, String(c.n || 0)),
-            h('span', null, (POC_CAT_NAME[c.code] || c.code) + (c.verified ? '（已验证 ' + c.verified + '）' : ''))))),
+            h('span', null, (POC_CAT_NAME[c.code] || c.code) + (c.verified ? " (verified " + c.verified + ")" : ''))))),
         h('div', { className: 'rt-kb-filter' },
           h('input', {
-            className: 'rt-input', style: { flex: 1, minWidth: 140 }, placeholder: '搜 CVE / 组件 / 关键字（正文也会搜）',
+            className: 'rt-input', style: { flex: 1, minWidth: 140 }, placeholder: "Search CVE / component / keyword (body is searched too)",
             value: q, onChange: (e) => setQ(e.target.value),
             onKeyDown: (e) => { if (e.key === 'Enter') query() },
           }),
           h('select', { className: 'rt-input', style: { maxWidth: 120 }, value: category, onChange: (e) => { setCategory(e.target.value); query({ category: e.target.value || undefined }) } },
-            h('option', { value: '' }, '全部归类'),
+            h('option', { value: '' }, "All categories"),
             POC_CAT_ORDER.map((k) => h('option', { key: k, value: k }, POC_CAT_NAME[k]))),
           /* 来源靶标 20+ 个，select 下拉太长：改成可输入 + datalist，支持前缀搜索。
              选中/输入后按回车或点「检索」生效，避免每敲一个字就发一次请求。 */
           h('input', {
             className: 'rt-input', style: { maxWidth: 160 }, list: 'rt-kb-engs',
-            placeholder: '来源靶标（可搜索）', value: engagement,
-            title: '输入单位名筛选，回车或点「检索」生效；清空 = 全部来源',
+            placeholder: "Source target (searchable)", value: engagement,
+            title: "Type a unit name to filter, press Enter or click \"Search\"; clear = all sources",
             onChange: (e) => setEngagement(e.target.value),
             onKeyDown: (e) => { if (e.key === 'Enter') query({ engagement: engagement || undefined }) },
           }),
           h('datalist', { id: 'rt-kb-engs' },
-            h('option', { value: '' }, '全部来源靶标'),
+            h('option', { value: '' }, "All source targets"),
             (engagement && !(stats.byEngagement || []).some((e) => e.engagement === engagement)
-              ? [h('option', { key: '__cur', value: engagement }, engagement + '（0）')]
+              ? [h('option', { key: '__cur', value: engagement }, engagement + "(0)")]
               : []),
-            (stats.byEngagement || []).map((e) => h('option', { key: e.engagement, value: e.engagement }, e.engagement + '（' + e.n + '）'))),
+            (stats.byEngagement || []).map((e) => h('option', { key: e.engagement, value: e.engagement }, e.engagement + "(" + e.n + ")"))),
           h('input', {
-            className: 'rt-input', style: { width: 120 }, placeholder: '发现资产筛选',
+            className: 'rt-input', style: { width: 120 }, placeholder: "Discovered asset filter",
             value: assetTarget, onChange: (e) => setAssetTarget(e.target.value),
             onKeyDown: (e) => { if (e.key === 'Enter') query() },
           }),
           h('select', { className: 'rt-input', style: { maxWidth: 110 }, value: kind, onChange: (e) => { setKind(e.target.value); query({ kind: e.target.value || undefined }) } },
-            h('option', { value: '' }, '全部类型'),
+            h('option', { value: '' }, "All types"),
             Object.keys(POC_KIND_LABEL).map((k) => h('option', { key: k, value: k }, POC_KIND_LABEL[k]))),
           h('label', { className: 'rt-kb-check' },
             h('input', { type: 'checkbox', checked: verifiedOnly, onChange: (e) => { setVerifiedOnly(e.target.checked); query({ verified: e.target.checked || undefined }) } }),
-            '只看已验证'),
-          h('button', { className: 'rt-btn rt-btn-primary', onClick: () => query() }, '检索')),
+            "Show only verified"),
+          h('button', { className: 'rt-btn rt-btn-primary', onClick: () => query() }, "Search")),
         msg ? h('div', { className: msg.err ? 'rt-err' : 'rt-foot' }, msg.err || msg.ok) : null,
         err ? h('div', { className: 'rt-err' },
           /engagement required|unknown op/i.test(err)
             /* 老 host 还没有知识库接口：讲清怎么恢复，别让人对着 "engagement required" 发懵 */
-            ? '知识库接口由 host 侧提供，当前 dsh web 还是旧进程 —— 请重启 dsh web（dsh-restart）后刷新页面。'
+            ? "The knowledge base API is provided by the host side; the current dsh web is still an old process — restart dsh web (dsh-restart) and refresh the page."
             : err) : null,
         h('div', { className: 'rt-table' },
           (() => {
@@ -2816,11 +2817,11 @@ window.__ModuleLoader__.load({
               const list = buckets.get(code)
               out.push(h('div', { key: 'g' + code, className: 'rt-kb-cat' },
                 h('span', { className: 'rt-kb-cat-name' }, POC_CAT_NAME[code] || code),
-                h('span', { className: 'rt-tag' }, list.length + ' 条'),
-                h('span', { className: 'rt-tag rt-tag-live' }, '已验证 ' + list.filter((x) => x.verified === 1).length),
+                h('span', { className: 'rt-tag' }, list.length + " entries"),
+                h('span', { className: 'rt-tag rt-tag-live' }, "Verified " + list.filter((x) => x.verified === 1).length),
                 h('span', { className: 'rt-spacer' }),
                 h('span', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' } },
-                  '最近建立 ' + fmt(list.map((x) => x.created_at).filter(Boolean).sort().pop()))))
+                  "Recently created " + fmt(list.map((x) => x.created_at).filter(Boolean).sort().pop()))))
               for (const x of list) out.push(card(x))
             }
             return out
@@ -2828,26 +2829,26 @@ window.__ModuleLoader__.load({
           tplItems.length
             ? h('div', { className: 'rt-kb-tpl' },
                 h('div', { className: 'rt-ap-sub' },
-                  '本机 nuclei 模板命中 · ' + tplItems.length + ' 条（直接 `nuclei -t <模板路径>`）'),
+                  "Local nuclei template hit · " + tplItems.length + " entries (directly `nuclei -t <template path>`)"),
                 tplItems.map((t, i) => h('div', { key: 't' + i, className: 'rt-kb-tpl-row' },
                   h('span', { className: 'rt-tag' }, t.severity || '—'),
                   h('span', { className: 'rt-mono rt-kb-tpl-path', title: t.path }, t.path),
                   h('span', { className: 'rt-kb-tpl-name', title: t.name }, t.name || ''),
                   h('button', {
                     className: 'rt-btn', style: { padding: '0 6px', fontSize: 10.5 },
-                    onClick: () => copy('nuclei -t ' + t.path + ' -u <目标>', '模板命令'),
-                  }, '复制命令'))),
-                tpl.dir ? h('div', { className: 'rt-foot' }, h('span', null, '模板目录：' + tpl.dir)) : null)
+                    onClick: () => copy('nuclei -t ' + t.path + " -u <target>", "Template command"),
+                  }, "Copy command"))),
+                tpl.dir ? h('div', { className: 'rt-foot' }, h('span', null, "Template directory:" + tpl.dir)) : null)
             : null,
-          data === null ? h('div', { className: 'rt-empty' }, '加载中…') : null,
+          data === null ? h('div', { className: 'rt-empty' }, "Loading…") : null,
           data !== null && !items.length && !tplItems.length
             ? h('div', { className: 'rt-empty' },
-                h('div', null, q || kind || verifiedOnly ? '没有命中：换个关键字再试，或去互联网找 / 自己手搓后回填。' : '知识库还是空的。'),
+                h('div', null, q || kind || verifiedOnly ? "No hits: try another keyword, or find it online / hand-craft it and backfill." : "The knowledge base is empty."),
                 h('div', { style: { marginTop: 6, fontSize: 12 } },
-                  '打 Nday/1day 的标准顺序：① redteam_poc_search 先查这里（顺带搜本机 nuclei 模板库）→ ② 都没有就互联网搜索（web_search / GitHub / ExploitDB / 厂商公告）或自己手搓 → ③ 在真实目标上验证有效后 redteam_poc_add 回填，后面的靶标直接就能用。'))
+                  "Standard order for Nday/1day: ① search here first with redteam_poc_search (also searches the local nuclei template library) → ② if nothing, search the internet (web_search / GitHub / ExploitDB / vendor advisories) or hand-craft it → ③ once verified on the real target, backfill with redteam_poc_add so later targets can use it directly."))
             : null),
         h('div', { className: 'rt-foot' },
-          h('span', null, '全局共享（跨靶标）｜ 落盘：pocs/<code>/ ｜ 只收录通用可复用的 POC/EXP，靶标专用脚本走「攻击文件」')))
+          h('span', null, "Globally shared (across targets) | Storage: pocs/<code>/ | Only general reusable POC/EXP; target-specific scripts go in \"Attack files\"")))
     }
 
     /* ---------------------------------------------------------- 得分目标 */
@@ -2867,7 +2868,7 @@ window.__ModuleLoader__.load({
         setBusy(true)
         api({ op: 'scores', engagement: eng }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setErr((r && r.error) || '读取失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Failed to read"); return }
           setErr(null)
           setData(r)
         }, (e) => { setBusy(false); setErr(String((e && e.message) || e)) })
@@ -2886,20 +2887,20 @@ window.__ModuleLoader__.load({
       const setField = (k, v) => setForm((f) => Object.assign({}, f, { [k]: v }))
 
       const save = () => {
-        if (!form || !form.name) { setMsg({ err: '名称不能为空' }); return }
+        if (!form || !form.name) { setMsg({ err: "Name cannot be empty" }); return }
         setBusy(true)
         setMsg(null)
         api({ op: 'saveScorePoint', engagement: eng, point: form }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '保存失败' }); return }
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Save failed" }); return }
           /* overridden === false 表示后端**没有采纳**提交的分值（内置点由规则锁定）。
              这时不能笼统说「已保存」 —— 那句话会让用户以为分值改成功了。 */
           if (r.overridden === false) {
-            setMsg({ err: '已保存「启用/停用」。分值未改动：这是随《得分规则》分发的内置得分点，'
-              + '分值 / 上限 / 计分口径由规则锁定（同一条规则的上限按组内所有得分点累计，'
-              + '单独改分值会让一条命中吃掉整组上限）。要自定义分值时请「+ 新增得分点」。' })
+            setMsg({ err: "Saved \"Enable/Disable\". Points unchanged: this is a built-in scoring item shipped with the Scoring Rules,"
+              + "Points / cap / scoring basis are locked by the rules (a rule's cap accumulates across all items in its group,"
+              + "changing points alone lets one hit consume the whole group cap). To customize points, use \"+ Add scoring item\"." })
           } else {
-            setMsg({ ok: r.note || '已保存' })
+            setMsg({ ok: r.note || "Saved" })
           }
           setForm(null)
           load()
@@ -2911,8 +2912,8 @@ window.__ModuleLoader__.load({
         setMsg(null)
         api({ op: 'deleteScorePoint', engagement: eng, id: form.id }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '删除失败' }); return }
-          setMsg({ ok: '已删除' })
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Delete failed" }); return }
+          setMsg({ ok: "Deleted" })
           setForm(null)
           setOpenId(null)
           load()
@@ -2975,11 +2976,11 @@ window.__ModuleLoader__.load({
           rows.push(h('div', { key: 'g-' + g.key, className: 'rt-score-group' },
             h('span', null, g.name),
             h('span', { className: 'rt-sg-sub' },
-              g.tiers.length + ' 项'
-              + (g.capSum > 0 ? ' · 上限独立，不跨项累加' : '')),
+              g.tiers.length + " items"
+              + (g.capSum > 0 ? " · caps are independent and do not accumulate across items" : '')),
             h('div', { className: 'rt-spacer' }),
             g.points > 0
-              ? h('span', { className: 'rt-tag rt-tag-active' }, '+' + g.points + ' 分')
+              ? h('span', { className: 'rt-tag rt-tag-active' }, '+' + g.points + " pts")
               : null))
         }
         for (const p of g.tiers) {
@@ -2994,19 +2995,19 @@ window.__ModuleLoader__.load({
           h('span', null, h('span', {
             className: achieved ? 'rt-pri rt-pri-high' : 'rt-pri rt-pri-low',
             style: achieved ? {} : { background: 'var(--dsw-alias-bg-layer-2)', color: 'var(--dsw-alias-label-secondary)' },
-          }, p.points + '分')),
+          }, p.points + "pts")),
           h('span', { title: p.name + (p.description ? '\n' + p.description : '') },
             shortName(p.name)),
           /* 命中与上限：这一条计入几次、上限用了多少（G3 各项上限独立，到顶就不再累计） */
           h('span', { title: p.capped > 0
-            ? '已计入 ' + p.counted + ' 次，另有 ' + p.capped + ' 条因「' + (p.scope_label || '计分口径') + '」或已达上限不计分'
+            ? "Counted " + p.counted + " times, plus " + p.capped + " entries due to \"" + (p.scope_label || "Scoring basis") + "\" or cap reached, not scored"
             : (p.scope_label || '') },
-            h('span', { className: 'rt-sec-count' }, p.hits.length > 0 ? p.counted + ' 次命中' : '未命中'),
+            h('span', { className: 'rt-sec-count' }, p.hits.length > 0 ? p.counted + " hits" : "No hit"),
             p.cap > 0
-              ? h('span', { className: 'rt-scope' }, '　规则已用 ' + (p.cap_used === null ? 0 : p.cap_used) + '/' + p.cap)
+              ? h('span', { className: 'rt-scope' }, " Rule used " + (p.cap_used === null ? 0 : p.cap_used) + '/' + p.cap)
               : null),
           h('span', { style: { textAlign: 'right' } }, p.earned > 0
-            ? h('span', { className: 'rt-tag rt-tag-active' }, '+' + p.earned + ' 分')
+            ? h('span', { className: 'rt-tag rt-tag-active' }, '+' + p.earned + " pts")
             : h('span', { style: { color: 'var(--dsw-alias-label-secondary)' } }, '—'))))
         if (!open) continue
         /* 命中记录：一行一条 —— 第一行给"序号 + 资产 + 时间 + 复制"，内容另起一行自适应换行 */
@@ -3014,16 +3015,16 @@ window.__ModuleLoader__.load({
           const counted = hh.counted !== false && hh.self_created !== true && hh.capped !== true
           const points = Number(hh.points) || 0
           const meta = []
-          if (hh.service) meta.push('服务 ' + hh.service + (hh.port ? ':' + hh.port : ''))
-          if (hh.recorded_at) meta.push('记录 ' + fmt(hh.recorded_at))
+          if (hh.service) meta.push("Service " + hh.service + (hh.port ? ':' + hh.port : ''))
+          if (hh.recorded_at) meta.push("Records " + fmt(hh.recorded_at))
           if (hh.recorded_by) meta.push('by ' + hh.recorded_by)
-          if (hh.step_id) meta.push('步骤 ' + hh.step_id)
-          if (hh.shot_count) meta.push('截图 ' + hh.shot_count)
+          if (hh.step_id) meta.push("Step " + hh.step_id)
+          if (hh.shot_count) meta.push("Screenshots " + hh.shot_count)
           const detailLines = []
-          if (hh.capped_reason) detailLines.push('不计分原因：' + hh.capped_reason)
-          if (hh.multiplier && Number(hh.multiplier) > 1) detailLines.push('计分倍率：×' + hh.multiplier)
-          if (hh.boundary_evidence) detailLines.push('边界证据：' + hh.boundary_evidence)
-          if (hh.note) detailLines.push('备注：' + hh.note)
+          if (hh.capped_reason) detailLines.push("Not scored because:" + hh.capped_reason)
+          if (hh.multiplier && Number(hh.multiplier) > 1) detailLines.push("Score multiplier: ×" + hh.multiplier)
+          if (hh.boundary_evidence) detailLines.push("Boundary evidence:" + hh.boundary_evidence)
+          if (hh.note) detailLines.push("Notes:" + hh.note)
           return h('div', {
             key: 'h' + hh.id,
             className: 'rt-hit-card '
@@ -3031,93 +3032,93 @@ window.__ModuleLoader__.load({
           },
             h('div', { className: 'rt-hit-card-head' },
               h('span', { className: 'rt-hit-card-title', title: hh.target || hh.asset_ip || '' },
-                '#' + (hi + 1) + ' ' + (hh.asset_ip || hh.target || '未指定资产')),
+                '#' + (hi + 1) + ' ' + (hh.asset_ip || hh.target || "No asset specified")),
               h('span', { className: 'rt-hit-card-points' + (counted ? '' : ' zero') },
-                (counted ? '+' : '') + points + ' 分'),
-              hh.self_created ? h('span', { className: 'rt-tag rt-tag-warn', title: '自己注册/自建的账号不算得分权限，只作过程记录' }, '自建 · 不计分') : null,
-              hh.capped ? h('span', { className: 'rt-tag rt-tag-warn', title: hh.capped_reason || '同一资产同一端口只算分值最高的一条，这条不计分' },
-                '服务已拿满 · 不计分' + (hh.service ? '（' + hh.service + '）' : '')) : null,
+                (counted ? '+' : '') + points + " pts"),
+              hh.self_created ? h('span', { className: 'rt-tag rt-tag-warn', title: "Self-registered/self-created accounts don't count as scoring privilege; process records only" }, "Self-built · not scored") : null,
+              hh.capped ? h('span', { className: 'rt-tag rt-tag-warn', title: hh.capped_reason || "Only the highest-point entry counts per asset+port; this one is not scored" },
+                "Service maxed out · not scored" + (hh.service ? "(" + hh.service + ")" : '')) : null,
               h('div', { className: 'rt-spacer' }),
               h('button', {
-                className: 'rt-btn', style: { padding: '0 5px', fontSize: 10.5 }, title: '复制这一条',
+                className: 'rt-btn', style: { padding: '0 5px', fontSize: 10.5 }, title: "Copy this entry",
                 onClick: (e) => { e.stopPropagation(); copyText((hh.asset_ip || hh.target || '') + '  ' + (hh.evidence || '')) },
-              }, '复制')),
+              }, "Copy")),
             hh.evidence
               ? h(ClampText, { text: hh.evidence, lines: 2, className: 'rt-hit-card-evidence' })
-              : h('div', { className: 'rt-hit-card-evidence rt-summary-muted' }, '未填账号密码/结果'),
+              : h('div', { className: 'rt-hit-card-evidence rt-summary-muted' }, "Account/password or result not filled"),
             meta.length ? h('div', { className: 'rt-hit-card-meta' }, meta.join(' · ')) : null,
             detailLines.length || hh.evidence
-              ? h(RawFold, { label: '展开完整证据 / 判定', text: [hh.evidence, detailLines.join('\n')].filter(Boolean).join('\n\n') })
+              ? h(RawFold, { label: "Expand full evidence / verdict", text: [hh.evidence, detailLines.join('\n')].filter(Boolean).join('\n\n') })
               : null)
         })
         rows.push(h('div', {
           key: 'spd' + p.id, className: 'rt-score-row',
           style: { cursor: 'default', gridTemplateColumns: '1fr' },
         }, h('div', { className: 'rt-score-detail' },
-          p.description ? h('div', { className: 'rt-kv' }, h('b', null, '得分条件'), h('span', null, p.description)) : null,
-          h('div', { className: 'rt-kv' }, h('b', null, '状态'),
-            h('span', null, (p.enabled ? '启用' : '停用') + ' · ' + p.points + ' 分/次 · 命中 ' + p.hits.length +
-              ' 次 = ' + p.earned + ' 分' + (p.self_created ? '（另有 ' + p.self_created + ' 次自建不计分）' : '') +
-              (p.capped ? '（另有 ' + p.capped + ' 次同服务重复命中不计分）' : ''))),
+          p.description ? h('div', { className: 'rt-kv' }, h('b', null, "Scoring conditions"), h('span', null, p.description)) : null,
+          h('div', { className: 'rt-kv' }, h('b', null, "Status"),
+            h('span', null, (p.enabled ? "Enabled" : "Disabled") + ' · ' + p.points + " pts/hit · hits " + p.hits.length +
+              " times = " + p.earned + " pts" + (p.self_created ? " (plus " + p.self_created + " self-built ones are not scored)" : '') +
+              (p.capped ? " (plus " + p.capped + " duplicate hits on the same service are not scored)" : ''))),
           p.capped
-            ? h('div', { className: 'rt-kv' }, h('b', null, '服务封顶'),
-                h('span', null, p.service_summary + '；账号权限与数据库权限按「同资产同端口」只算一次，拿到最高权限账号即该服务拿满'))
+            ? h('div', { className: 'rt-kv' }, h('b', null, "Service capped"),
+                h('span', null, p.service_summary + "; account and database privileges count only once per \"same asset, same port\"; getting the highest-privilege account maxes out that service"))
             : null,
           p.hits.length
             ? h('div', null,
                 h(ShotStrip, { eng: eng, shots: p.shots, total: p.shot_total,
-                  title: '证据截图 · ' + (p.shot_total || (p.shots || []).length) + ' 张' }),
+                  title: "Evidence screenshots · " + (p.shot_total || (p.shots || []).length) + " images" }),
                 h('div', { className: 'rt-section', style: { padding: '6px 0 0' } },
-                  '命中记录 · ' + p.hits.length + '（只记资产与账号密码，详细复现见报告）'),
+                  "Hit records · " + p.hits.length + " (only assets and account passwords are recorded; see the report for detailed reproduction)"),
                 h('div', { className: 'rt-hits' }, hitNodes))
-            : h('div', { className: 'rt-kv' }, h('b', null, '命中记录'),
+            : h('div', { className: 'rt-kv' }, h('b', null, "Hit records"),
                 h('span', { style: { color: 'var(--dsw-alias-label-secondary)' } },
-                  '还没有 —— 拿下成果后用 redteam_score_hit 记分：写明目标资产 + 拿到的账号密码/权限')),
+                  "None yet — after gaining a result, score it with redteam_score_hit: specify the target asset + the account/password or access gained")),
           h('div', { className: 'rt-actions' },
-            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); startEdit(p) } }, '编辑')))))
+            h('button', { className: 'rt-btn', onClick: (e) => { e.stopPropagation(); startEdit(p) } }, "Edit")))))
         }
       }
 
       return h('div', { className: 'rt-main' },
         h('div', { className: 'rt-toolbar' },
-          h('span', { style: { fontWeight: 600 } }, '得分目标'),
+          h('span', { style: { fontWeight: 600 } }, "Scoring target"),
           /* 只显示已拿下的总分，不显示目标分数、不显示进度条 */
-          h('span', { style: { fontSize: 13, color: 'var(--dsw-alias-label-secondary)', marginLeft: 4 } }, '总分'),
+          h('span', { style: { fontSize: 13, color: 'var(--dsw-alias-label-secondary)', marginLeft: 4 } }, "Total score"),
           h('span', { className: 'rt-total' }, String(summary.achievedPoints)),
-          h('span', { style: { fontSize: 13, color: 'var(--dsw-alias-label-secondary)' } }, '分'),
-          h('span', { className: 'rt-tag' }, summary.pointCount + ' 个得分点'),
-          h('span', { className: 'rt-tag' }, '命中 ' + summary.countedHits + ' 次'),
+          h('span', { style: { fontSize: 13, color: 'var(--dsw-alias-label-secondary)' } }, "pts"),
+          h('span', { className: 'rt-tag' }, summary.pointCount + " scoring items"),
+          h('span', { className: 'rt-tag' }, "Hits " + summary.countedHits + " times"),
           summary.selfCreatedHits
             ? h('span', {
                 className: 'rt-tag rt-tag-warn',
-                title: '自己注册/自己创建的账号不算得分权限，只作过程记录（不计分、不占上限、不进报告）',
-              }, '自建不计分 ' + summary.selfCreatedHits)
+                title: "Accounts you registered/created yourself don't count as scoring privilege; they are process records only (not scored, don't consume caps, excluded from the report)",
+              }, "Self-built, not scored " + summary.selfCreatedHits)
             : null,
           summary.serviceCappedHits
             ? h('span', {
                 className: 'rt-tag rt-tag-warn',
-                title: '账号权限与数据库权限按「同资产同端口」只算一次：该服务已拿满，这些重复命中不计分（只作留痕）',
-              }, '服务已拿满不计分 ' + summary.serviceCappedHits)
+                title: "Account and database privileges count once per \"same asset, same port\": this service is maxed out, so these duplicate hits aren't scored (recorded for traceability only)",
+              }, "Service maxed out, not scored " + summary.serviceCappedHits)
             : null,
           h('div', { className: 'rt-spacer' }),
           h('div', { style: { display: 'flex', gap: 4, alignItems: 'center' } },
             h('button', {
               className: 'rt-btn' + (scoreView === 'achieved' ? ' rt-btn-primary' : ''),
-              title: '只显示已经得分的项目',
+              title: "Show only scored items",
               onClick: () => setScoreView('achieved'),
-            }, '已得分' + (summary.hitPointCount ? ' ' + summary.hitPointCount : '')),
+            }, "Scored" + (summary.hitPointCount ? ' ' + summary.hitPointCount : '')),
             h('button', {
               className: 'rt-btn' + (scoreView === 'gap' ? ' rt-btn-primary' : ''),
-              title: '只显示未拿满的高分缺口（前 8 项）',
+              title: "Show only not-yet-maxed high-value gaps (top 8)",
               onClick: () => setScoreView('gap'),
-            }, '高分缺口'),
+            }, "High-value gaps"),
             h('button', {
               className: 'rt-btn' + (scoreView === 'all' ? ' rt-btn-primary' : ''),
-              title: '显示全部 ' + items.length + ' 个得分点',
+              title: "Show all " + items.length + " scoring items",
               onClick: () => setScoreView('all'),
-            }, '全部 ' + items.length)),
-          h('button', { className: 'rt-btn', onClick: startNew }, '+ 新增得分点'),
-          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? '刷新中…' : '刷新')),
+            }, "All " + items.length)),
+          h('button', { className: 'rt-btn', onClick: startNew }, "+ Add scoring item"),
+          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? "Refreshing…" : "Refresh")),
         msg ? h('div', { className: msg.err ? 'rt-err' : 'rt-foot' }, msg.err || msg.ok) : null,
         err ? h('div', { className: 'rt-err' }, err) : null,
         form ? h('div', { className: 'rt-pane', style: { flex: 'none', borderBottom: '1px solid var(--dsw-alias-border-l1)' } },
@@ -3125,74 +3126,74 @@ window.__ModuleLoader__.load({
              可改的只有「启用 / 停用」。这样界面上就不会再出现「改完提示已保存、刷新变回去」的困惑。 */
           form.builtin
             ? h('div', { className: 'rt-hint', style: { marginBottom: 8 } },
-                h('b', null, '内置得分点（来自《突破入侵类得分规则（合并版）》）'),
+                h('b', null, "Built-in scoring items (from \"Breach & Intrusion Scoring Rules (merged)\")"),
                 h('div', { style: { marginTop: 3 } },
-                  '分值、上限、计分口径与名称由规则锁定 —— 同一条规则的上限按组内所有得分点累计，'
-                  + '单独改分值会让一条命中吃掉整组上限。这里可以改「启用 / 停用」；'
-                  + '要自定义分值时请返回上一屏点「+ 新增得分点」。'),
+                  "Points, cap, scoring basis, and name are locked by the rules — a rule's cap accumulates across all items in its group,"
+                  + "Changing points alone lets one hit consume the whole group cap. Here you can toggle \"Enable / Disable\";"
+                  + "To customize points, go back to the previous screen and click \"+ Add scoring item\"."),
                 form.src !== null && form.src !== undefined
                   ? h('div', { style: { marginTop: 3, color: 'var(--dsw-alias-label-secondary)' } },
-                      '规则原文序号 ' + form.src + (form.rule ? '　·　上限分组 rule=' + form.rule : '')
-                      + (form.cap > 0 ? '　·　上限 ' + form.cap + ' 分' : '　·　不设上限'))
+                      "Rule source No. " + form.src + (form.rule ? " · Cap group rule=" + form.rule : '')
+                      + (form.cap > 0 ? " · Cap " + form.cap + " pts" : " · No cap"))
                   : null)
             : null,
           h('div', { className: 'rt-score-form' },
             h('input', {
-              className: 'rt-input', placeholder: '名称（必填）', value: form.name,
+              className: 'rt-input', placeholder: "Name (required)", value: form.name,
               readOnly: form.builtin === true,
-              title: form.builtin ? '内置得分点的名称由规则锁定' : '',
+              title: form.builtin ? "Built-in scoring item name is locked by the rules" : '',
               onChange: (e) => setField('name', e.target.value),
             }),
             h('input', {
-              className: 'rt-input', placeholder: '分类，如 账号权限', value: form.category,
+              className: 'rt-input', placeholder: "Category, e.g. Account privilege", value: form.category,
               readOnly: form.builtin === true,
-              title: form.builtin ? '内置得分点的分类由规则锁定（决定它属于面板哪一组）' : '',
+              title: form.builtin ? "Built-in scoring item category is locked by the rules (determines which panel group it belongs to)" : '',
               onChange: (e) => setField('category', e.target.value),
             }),
             h('input', {
-              className: 'rt-input', type: 'number', placeholder: '单次分值',
+              className: 'rt-input', type: 'number', placeholder: "Points per hit",
               readOnly: form.builtin === true,
               title: form.builtin
-                ? '内置得分点的分值由《得分规则》锁定，不能在这里改'
-                : '这一类的单次分值；每命中一次就按这个分值累加（受该条规则上限约束）',
+                ? "Built-in scoring item points are locked by the Scoring Rules and cannot be changed here"
+                : "Points per hit for this category; each hit adds this many points (subject to this rule's cap)",
               value: form.points, onChange: (e) => setField('points', Number(e.target.value)),
             }),
             h('select', { className: 'rt-input', value: form.enabled ? '1' : '0', onChange: (e) => setField('enabled', e.target.value === '1') },
-              h('option', { value: '1' }, '启用'),
-              h('option', { value: '0' }, '停用'))),
+              h('option', { value: '1' }, "Enabled"),
+              h('option', { value: '0' }, "Disabled"))),
           h('input', {
             className: 'rt-input', style: { width: '100%', marginBottom: 6, boxSizing: 'border-box' },
-            placeholder: '得分条件说明', value: form.description,
+            placeholder: "Scoring condition notes", value: form.description,
             readOnly: form.builtin === true,
-            title: form.builtin ? '内置得分点的条款正文由规则锁定' : '',
+            title: form.builtin ? "Built-in scoring item clause text is locked by the rules" : '',
             onChange: (e) => setField('description', e.target.value),
           }),
           h('div', { className: 'rt-actions' },
-            h('button', { className: 'rt-btn rt-btn-primary', disabled: busy, onClick: save }, '保存'),
+            h('button', { className: 'rt-btn rt-btn-primary', disabled: busy, onClick: save }, "Save"),
           form.id
             ? (form.builtin
                 ? h('button', {
                     className: 'rt-btn', disabled: true,
-                    title: '内置得分点不能删除：删掉会让面板缺一条规则、报告少一类成果（下次启动还会自动补回来）。要让它不参与计分请改用「停用」。',
-                  }, '删除（内置项不可删）')
-                : h('button', { className: 'rt-btn', disabled: busy, onClick: remove }, '删除'))
+                    title: "Built-in scoring items cannot be deleted: removing one leaves the panel missing a rule and the report missing a result category (and it will be restored on next start). To exclude it from scoring, use \"Disable\" instead.",
+                  }, "Delete (built-in items cannot be deleted)")
+                : h('button', { className: 'rt-btn', disabled: busy, onClick: remove }, "Delete"))
             : null,
-            h('button', { className: 'rt-btn', onClick: () => setForm(null) }, '取消'))) : null,
+            h('button', { className: 'rt-btn', onClick: () => setForm(null) }, "Cancel"))) : null,
         h('div', { className: 'rt-foot', style: { padding: '2px 12px 0' } },
           scoreView === 'achieved'
             ? (achievedGroups.length
-                ? '默认只显示已经得分的项目（' + summary.hitPointCount + ' 项）；高分缺口 / 完整列表可切换。'
-                : '还没有已得分项目；切到「高分缺口」看下一步能打什么。')
+                ? "By default shows only scored items (" + summary.hitPointCount + " items); switch between high-value gaps / full list."
+                : "No scored items yet; switch to \"High-value gaps\" to see what to hit next.")
             : scoreView === 'gap'
-              ? '只显示未拿满的前 8 项；完整 ' + items.length + ' 项点「全部」。'
-              : '完整 ' + items.length + ' 个得分点。'),
+              ? "Showing only the top 8 not-yet-maxed items; full " + items.length + " items, click \"All\"."
+              : "Full " + items.length + " scoring items."),
         h('div', { className: 'rt-table' },
           h('div', { className: 'rt-score-row head' },
-            h('span', null, ''), h('span', null, '分值'), h('span', null, scoreView === 'achieved' ? '已得分项目' : scoreView === 'gap' ? '未拿满高分缺口' : '全部得分点'),
-            h('span', null, '命中 / 规则上限'), h('span', { style: { textAlign: 'right' } }, '已得分')),
+            h('span', null, ''), h('span', null, "Points"), h('span', null, scoreView === 'achieved' ? "Scored items" : scoreView === 'gap' ? "Not-yet-maxed high-value gaps" : "All scoring items"),
+            h('span', null, "Hits / rule cap"), h('span', { style: { textAlign: 'right' } }, "Scored")),
           rows,
-          !items.length ? h('div', { className: 'rt-empty' }, '暂无得分点，点右上角「新增得分点」') : null,
-          items.length && !rows.length ? h('div', { className: 'rt-empty' }, scoreView === 'achieved' ? '还没有已得分项目；点「高分缺口」看下一步。' : '当前视图没有可显示的得分点。') : null))
+          !items.length ? h('div', { className: 'rt-empty' }, "No scoring items yet; click \"Add scoring item\" in the top-right") : null,
+          items.length && !rows.length ? h('div', { className: 'rt-empty' }, scoreView === 'achieved' ? "No scored items yet; click \"High-value gaps\" to see next steps." : "No scoring items to show in the current view.") : null))
     }
 
     /* ---------------------------------------------------------- 折叠底座 */
@@ -3271,18 +3272,18 @@ window.__ModuleLoader__.load({
           h('button', {
             className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
             onClick: (e) => { e.stopPropagation(); copyText(text) },
-          }, '复制'),
+          }, "Copy"),
           h('button', {
             className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
             onClick: (e) => { e.stopPropagation(); setOpen((v) => !v) },
-          }, open ? '收起' : '展开')),
+          }, open ? "Collapse" : "Expand")),
         h('div', { className: 'rt-clip-body' }, text))
     }
 
     /* ---------------------------------------------------------- 当前测试（实时） */
     const TEST_STATUS_LABEL = {
-      untested: '未测试', testing: '测试中', tested: '已测试',
-      blocked: '被封禁', abandoned: '已放弃', no_surface: '无攻击面',
+      untested: "Untested", testing: "Testing", tested: "Tested",
+      blocked: "Blocked", abandoned: "Abandoned", no_surface: "No attack surface",
     }
 
     /**
@@ -3309,7 +3310,7 @@ window.__ModuleLoader__.load({
         const my = ++seq.current
         api({ op: 'activeTests', engagement: eng, limit: 20 }).then((r) => {
           if (my !== seq.current) return          /* 切了靶标：这条已经过期，丢掉 */
-          if (!r || r.ok === false) { setErr((r && r.error) || '读取失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Failed to read"); return }
           setErr(null); setData(r); setAt(new Date())
         }, (e) => { if (my === seq.current) setErr(String((e && e.message) || e)) })
           .finally(() => { if (my === seq.current) inflight.current = false })
@@ -3330,14 +3331,14 @@ window.__ModuleLoader__.load({
       const card = (a, past) => {
         const chips = []
         chips.push(h('span', { key: 'sc', className: 'rt-scope rt-scope-' + (a.scope === 'internal' ? 'internal' : 'external') },
-          a.scope === 'internal' ? '内网' : '外网'))
+          a.scope === 'internal' ? "Intranet" : "Internet"))
         if (a.segment_cidr) chips.push(h('span', { key: 'seg', className: 'rt-tag' }, a.segment_cidr))
-        if (a.open_ports) chips.push(h('span', { key: 'p', className: 'rt-tag rt-tag-active' }, '开放 ' + a.open_ports + ' 端口'))
-        if (a.vulns) chips.push(h('span', { key: 'v', className: 'rt-tag rt-tag-live' }, '已确认漏洞 ' + a.vulns))
+        if (a.open_ports) chips.push(h('span', { key: 'p', className: 'rt-tag rt-tag-active' }, "Open " + a.open_ports + " ports"))
+        if (a.vulns) chips.push(h('span', { key: 'v', className: 'rt-tag rt-tag-live' }, "Confirmed vulnerabilities " + a.vulns))
         if (a.webshells) chips.push(h('span', { key: 'w', className: 'rt-tag rt-tag-passive' }, 'WebShell ' + a.webshells))
-        if (a.tunnels) chips.push(h('span', { key: 't', className: 'rt-tag rt-tag-passive' }, '隧道 ' + a.tunnels))
-        if (a.priority) chips.push(h('span', { key: 'pr', className: 'rt-tag' }, '易打 ' + a.priority))
-        if (a.blocked_count) chips.push(h('span', { key: 'b', className: 'rt-tag', style: { color: '#ef4444', borderColor: '#ef444455' } }, '被封 ' + a.blocked_count + ' 次'))
+        if (a.tunnels) chips.push(h('span', { key: 't', className: 'rt-tag rt-tag-passive' }, "Tunnel " + a.tunnels))
+        if (a.priority) chips.push(h('span', { key: 'pr', className: 'rt-tag' }, "Easy " + a.priority))
+        if (a.blocked_count) chips.push(h('span', { key: 'b', className: 'rt-tag', style: { color: '#ef4444', borderColor: '#ef444455' } }, "Blocked " + a.blocked_count + " times"))
         const noteLines = a.test_notes
           ? String(a.test_notes).split('\n').slice(-3).map((l) => (l.length > 240 ? l.slice(0, 240) + ' …' : l))
           : []
@@ -3350,74 +3351,74 @@ window.__ModuleLoader__.load({
             h('span', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' } },
               fmt(a.test_updated_at) + (a.test_updated_by ? ' · ' + a.test_updated_by : ''))),
           chips.length ? h('div', null, chips) : null,
-          a.test_surface ? h('div', { className: 'rt-atest-meta' }, '测试面：' + a.test_surface) : null,
-          a.potential ? h('div', { className: 'rt-atest-meta' }, '预期得分：' + a.potential) : null,
-          noteLines.length ? h(Clip, { label: '测试记录', text: noteLines.join('\n') }) : null)
+          a.test_surface ? h('div', { className: 'rt-atest-meta' }, "Test surface:" + a.test_surface) : null,
+          a.potential ? h('div', { className: 'rt-atest-meta' }, "Expected score:" + a.potential) : null,
+          noteLines.length ? h(Clip, { label: "Test records", text: noteLines.join('\n') }) : null)
       }
 
 
       const concl = (label, value, tone) => h('span', { key: label, className: 'rt-concl-i', style: { cursor: 'default' } },
         h('b', null, String(value || 0)), h('span', null, label))
       const conclusion = h('div', { className: 'rt-concl' },
-        concl('测试中', stats.testing, 'live'),
-        concl('待测', stats.untested, ''),
-        concl('已测', stats.tested, ''),
-        concl('放弃', (stats.abandoned || 0) + (stats.blocked || 0), ''),
-        concl('无攻击面', stats.no_surface, ''),
+        concl("Testing", stats.testing, 'live'),
+        concl("To test", stats.untested, ''),
+        concl("Tested", stats.tested, ''),
+        concl("Abandon", (stats.abandoned || 0) + (stats.blocked || 0), ''),
+        concl("No attack surface", stats.no_surface, ''),
         h('div', { className: 'rt-spacer' }),
         at ? h('span', { style: { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' } },
-          '更新于 ' + at.toLocaleTimeString('zh-CN', { hour12: false })) : null,
+          "Updated " + at.toLocaleTimeString('zh-CN', { hour12: false })) : null,
         h('button', {
-          className: 'rt-btn', style: { padding: '0 7px', fontSize: 11 }, title: '展开最近动过与待测队列',
+          className: 'rt-btn', style: { padding: '0 7px', fontSize: 11 }, title: "Expand recently active and to-test queue",
           onClick: () => collapse.setAll(['testing:' + eng, 'recent:' + eng, 'queue:' + eng], true),
-        }, '全部展开'),
+        }, "Expand all"),
         h('button', {
-          className: 'rt-btn', style: { padding: '0 7px', fontSize: 11 }, title: '只留正在测',
+          className: 'rt-btn', style: { padding: '0 7px', fontSize: 11 }, title: "Keep only testing",
           onClick: () => collapse.setAll(['testing:' + eng, 'recent:' + eng, 'queue:' + eng], false),
-        }, '全部收起'),
+        }, "Collapse all"),
         h('button', {
           className: 'rt-btn' + (auto ? ' rt-btn-primary' : ''), style: { padding: '0 7px', fontSize: 11 },
-          title: '每 5 秒自动刷新', onClick: () => setAuto((x) => !x),
-        }, auto ? '实时 · 5s' : '已暂停'),
-        h('button', { className: 'rt-btn', style: { padding: '0 7px', fontSize: 11 }, onClick: load }, '刷新'))
+          title: "Auto-refreshes every 5s", onClick: () => setAuto((x) => !x),
+        }, auto ? "Live · 5s" : "Paused"),
+        h('button', { className: 'rt-btn', style: { padding: '0 7px', fontSize: 11 }, onClick: load }, "Refresh"))
 
       const body = []
       /* 正在测：常显，完整展开（不可折叠） */
       body.push(h(Section, {
-        key: 'testing', tone: 'test', title: '正在测',
-        count: testing.length + ' 台',
-        sub: testing.length ? 'agent 正在打这些资产' : 'agent 开始测某台资产后会实时出现在这里',
+        key: 'testing', tone: 'test', title: "Testing",
+        count: testing.length + " hosts",
+        sub: testing.length ? "Agents are currently attacking these assets" : "Agents appear here in real time once they start testing an asset",
         open: collapse.isOpen('testing:' + eng, true),
         onToggle: collapse.toggle('testing:' + eng, true),
       }, testing.length
         ? testing.map((a) => card(a, false))
-        : h('div', { className: 'rt-atest-meta', style: { paddingBottom: 4 } }, '当前没有资产处于「测试中」')))
+        : h('div', { className: 'rt-atest-meta', style: { paddingBottom: 4 } }, "No assets are currently \"testing\"")))
 
       /* 最近动过（默认折叠，可记忆） */
       body.push(h(Section, {
-        key: 'recent', tone: 'past', title: '最近动过', count: recent.length + ' 台',
-        sub: '已测过的资产',
+        key: 'recent', tone: 'past', title: "Recently active", count: recent.length + " hosts",
+        sub: "Tested assets",
         open: collapse.isOpen('recent:' + eng, false),
         onToggle: collapse.toggle('recent:' + eng, false),
-      }, recent.length ? recent.map((a) => card(a, true)) : h('div', { className: 'rt-atest-meta' }, '暂无')))
+      }, recent.length ? recent.map((a) => card(a, true)) : h('div', { className: 'rt-atest-meta' }, "None")))
 
       /* 待测队列（默认折叠，可记忆） */
       body.push(h(Section, {
-        key: 'queue', tone: 'queue', title: '待测队列',
-        count: (data ? (data.untested || 0) : 0) + ' 台',
-        sub: '按易打性与端口数排出先打哪几台',
+        key: 'queue', tone: 'queue', title: "To-test queue",
+        count: (data ? (data.untested || 0) : 0) + " hosts",
+        sub: "Rank which hosts to hit first by exploitability and port count",
         open: collapse.isOpen('queue:' + eng, false),
         onToggle: collapse.toggle('queue:' + eng, false),
       }, queue.length
         ? queue.map((a) => card(a, true)).concat([
             h('div', { key: 'queueHint', className: 'rt-atest-meta', style: { paddingTop: 4 } },
-              '完整清单（含筛选与排序）见「资产测绘」页')])
-        : h('div', { className: 'rt-atest-meta' }, '没有待测资产')))
+              "See the \"Asset mapping\" page for the full list (with filters and sorting)")])
+        : h('div', { className: 'rt-atest-meta' }, "No assets to test")))
 
       return h('div', { className: 'rt-main' },
         conclusion,
         err ? h('div', { className: 'rt-err' }, err) : null,
-        data === null && !err ? h('div', { className: 'rt-empty' }, '加载中…') : null,
+        data === null && !err ? h('div', { className: 'rt-empty' }, "Loading…") : null,
         h('div', { className: 'rt-body', style: { overflow: 'auto' } },
           h('div', { style: { padding: '6px 12px 14px' } }, body)))
     }
@@ -3439,7 +3440,7 @@ window.__ModuleLoader__.load({
       const load = () => {
         if (!eng) return
         api({ op: 'sessions', engagement: eng }).then((r) => {
-          if (!r || r.ok === false) { setErr((r && r.error) || '读取失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Failed to read"); return }
           setErr(null)
           setData(r)
         }, (e) => setErr(String((e && e.message) || e)))
@@ -3450,10 +3451,10 @@ window.__ModuleLoader__.load({
         setBusy(true); setMsg(null)
         api({ op: 'probeSessions', engagement: eng, timeoutMs: 6000 }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '检测失败' }); load(); return }
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Check failed" }); load(); return }
           const on = (r.webshells || []).filter((x) => x.status === 'online').length
           const act = (r.tunnels || []).filter((x) => x.status === 'active').length
-          setMsg({ ok: '检测完成：WebShell 在线 ' + on + '/' + (r.webshells || []).length + '，隧道可用 ' + act + '/' + (r.tunnels || []).length })
+          setMsg({ ok: "Check complete: WebShell online " + on + '/' + (r.webshells || []).length + ", tunnels available " + act + '/' + (r.tunnels || []).length })
           load()
         }, (e) => { setBusy(false); setMsg({ err: String((e && e.message) || e) }) })
       }
@@ -3467,12 +3468,12 @@ window.__ModuleLoader__.load({
 
       const markTunnel = (t, status) => {
         setMsg(null)
-        api({ op: 'updateTunnel', engagement: eng, id: t.id, patch: { status: status, check_note: '界面手动标记' } })
+        api({ op: 'updateTunnel', engagement: eng, id: t.id, patch: { status: status, check_note: "Manually marked in UI" } })
           .then(() => load(), (e) => setMsg({ err: String((e && e.message) || e) }))
       }
       const markShell = (w, status) => {
         setMsg(null)
-        api({ op: 'updateWebshell', engagement: eng, id: w.id, patch: { status: status, check_note: '界面手动标记' } })
+        api({ op: 'updateWebshell', engagement: eng, id: w.id, patch: { status: status, check_note: "Manually marked in UI" } })
           .then(() => load(), (e) => setMsg({ err: String((e && e.message) || e) }))
       }
 
@@ -3490,31 +3491,31 @@ window.__ModuleLoader__.load({
       const hint = (key, title, detail) => h('div', { key, className: 'rt-hint' },
         h('b', null, title),
         h('details', { className: 'rt-sess-fold', style: { marginTop: 3 } },
-          h('summary', null, '怎么做（点击展开）'),
+          h('summary', null, "How to do it (click to expand)"),
           h('div', { style: { marginTop: 4 } }, detail)))
       const hints = []
       const badShells = shells.filter((w) => !isEncryptedShell(w.shell_type))
       const legitTunnels = tunnels.filter((t) => t.legit === true)
       if (badShells.length > 0) {
-        hints.push(hint('h1', '有 ' + badShells.length + ' 个入口不是冰蝎马/哥斯拉马（用户连不上，不算可交付入口）',
-          '用技能 webshell-toolkit 重新上传冰蝎马（behinder）或哥斯拉马（godzilla），'
-          + '并把 shell_type + pass_key 写进 redteam_webshell_add。只作临时中转的可在备注里写明。'))
+        hints.push(hint('h1', "Has " + badShells.length + " entries are not Behinder/Godzilla shells (users cannot connect, so they are not deliverable entries)",
+          "Use the webshell-toolkit skill to re-upload a Behinder (behinder) or Godzilla (godzilla) shell,"
+          + "and write shell_type + pass_key into redteam_webshell_add. Note in the remarks if it's only for temporary relay."))
       }
       if (tunnels.length > 0 && legitTunnels.length === 0) {
-        hints.push(hint('h3', '现有 ' + tunnels.length + ' 条通道都不算"跨越靶标边界"（不算边界/内网突破）',
-          '自己的 VPS / 自建服务器上开的 socks5、frp、代理不算隧道。必须是目标侧发起的通道：'
-          + '目标反弹 shell 到我方、目标上跑 frp/Stowaway 客户端、或经目标 WebShell 建的 suo5/HTTP 隧道；登记时用 entry_kind 说明。'))
+        hints.push(hint('h3', "Existing " + tunnels.length + " channels do not count as \"crossing the target boundary\" (not counted as boundary/intranet breach)",
+          "socks5, frp, or proxies opened on your own VPS/self-hosted server don't count as tunnels. It must be a channel initiated by the target side:"
+          + "Target reverse shell back to us, frp/Stowaway client running on the target, or a suo5/HTTP tunnel built through the target's WebShell; describe it with entry_kind when registering."))
       }
       const activeSuo5 = tunnels.filter((t) => isSuo5(t.kind) && t.status === 'active')
       const activeOthers = tunnels.filter((t) => !isSuo5(t.kind) && t.status === 'active' && t.legit === true)
       if (shells.length > 0 && activeSuo5.length === 0) {
         hints.push(hint('h2',
           activeOthers.length > 0
-            ? '没有 suo5 通道（现有 ' + activeOthers.length + ' 条其它隧道可用，可直接扫描）'
-            : '还没有可用的内网隧道（suo5 是标准通道）',
-          '用技能 suo5-tunnel 通过上面的 WebShell 建 socks5 隧道，再 redteam_tunnel_add'
-          + '（kind=suo5、listen=127.0.0.1:1080、entry=WebShell URL、reach=可达网段）登记，'
-          + '最后点「检测连通性」确认 status=active。'))
+            ? "No suo5 channel (existing " + activeOthers.length + " other tunnels available, can scan directly)"
+            : "No usable intranet tunnel yet (suo5 is the standard channel)",
+          "Use the suo5-tunnel skill to set up a socks5 tunnel through the WebShell above, then redteam_tunnel_add"
+          + " (kind=suo5, listen=127.0.0.1:1080, entry=WebShell URL, reach=reachable subnet) to register,"
+          + "Finally click \"Check connectivity\" to confirm status=active."))
       }
 
       const shellCards = shells.map((w) => h('div', { key: 'w' + w.id, className: 'rt-sess' },
@@ -3522,130 +3523,130 @@ window.__ModuleLoader__.load({
           children: [
             statusDot(w.status),
             h('span', { className: 'rt-sess-title', title: w.url }, w.url),
-            h('span', { className: 'rt-tag rt-tag-' + (w.status === 'online' ? 'live' : 'passive') }, w.status === 'online' ? '在线' : (w.status || '未知')),
+            h('span', { className: 'rt-tag rt-tag-' + (w.status === 'online' ? 'live' : 'passive') }, w.status === 'online' ? "Online" : (w.status || "Unknown")),
             h('span', { className: 'rt-tag rt-tag-active' }, w.shell_type || 'webshell'),
-            isEncryptedShell(w.shell_type) ? null : h('span', { className: 'rt-tag rt-tag-warn' }, '用户连不上'),
+            isEncryptedShell(w.shell_type) ? null : h('span', { className: 'rt-tag rt-tag-warn' }, "User cannot connect"),
           ],
           actions: [
             copied === 'cmd' + w.id
-              ? h('span', { className: 'rt-tag', style: { color: '#10b981' } }, '已复制')
+              ? h('span', { className: 'rt-tag', style: { color: '#10b981' } }, "Copied")
               : h('button', {
                   className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
                   onClick: () => copy('cmd' + w.id, 'curl -s "' + w.url + '"'),
-                }, '复制 URL'),
+                }, "Copy URL"),
             h('button', {
               className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
               onClick: () => markShell(w, 'offline'),
-            }, '标记失效'),
+            }, "Mark inactive"),
           ],
         }),
         h(Meta, { compact: true, className: 'rt-sess-meta', rows: [
-          ['类型', isEncryptedShell(w.shell_type) ? '加密马（冰蝎/哥斯拉，用户可直连）' : '非加密马 —— 用户连不上，仅可作临时中转'],
-          ['权限', w.privilege || '未记录'],
-          ['所在资产', w.asset_ip || '—'],
-          ['连接口令', w.pass_key ? h(SecretText, { value: w.pass_key }) : '未记录'],
-          ['凭据引用', w.secret_ref ? h('span', { className: 'rt-mono' }, w.secret_ref) : '—'],
-          ['最后检测', (w.last_check ? fmt(w.last_check) : '未检测')
-            + (w.latency_ms !== null && w.latency_ms !== undefined ? '（' + w.latency_ms + 'ms）' : '')],
-          ['发现', (w.created_at ? fmt(w.created_at) : '时间未知') + (w.found_by_agent ? ' · ' + w.found_by_agent : '')],
+          ["Type", isEncryptedShell(w.shell_type) ? "Encrypted shell (Behinder/Godzilla, users can connect directly)" : "Non-encrypted shell — users cannot connect; temporary relay only"],
+          ["Privilege", w.privilege || "Not recorded"],
+          ["Asset", w.asset_ip || '—'],
+          ["Connection password", w.pass_key ? h(SecretText, { value: w.pass_key }) : "Not recorded"],
+          ["Credential reference", w.secret_ref ? h('span', { className: 'rt-mono' }, w.secret_ref) : '—'],
+          ["Last check", (w.last_check ? fmt(w.last_check) : "Not checked")
+            + (w.latency_ms !== null && w.latency_ms !== undefined ? "(" + w.latency_ms + "ms)" : '')],
+          ["Discovered", (w.created_at ? fmt(w.created_at) : "Time unknown") + (w.found_by_agent ? ' · ' + w.found_by_agent : '')],
         ] }),
-        w.check_note ? h(RawFold, { label: '检测说明（点击展开）', text: w.check_note }) : null,
-        w.note ? h(RawFold, { label: '备注（点击展开）', text: w.note }) : null))
+        w.check_note ? h(RawFold, { label: "Check notes (click to expand)", text: w.check_note }) : null,
+        w.note ? h(RawFold, { label: "Notes (click to expand)", text: w.note }) : null))
 
       const tunnelCards = tunnels.map((t) => {
         const proxy = t.listen ? 'socks5://' + t.listen : ''
-        const gogoCmd = t.listen ? './gogo -i <内网CIDR> -m ss --ping -p top2,win,db --proxy ' + proxy : ''
-        const fscanCmd = t.listen ? './fscan -h <内网CIDR> -np -nobr -nopoc -socks5 ' + t.listen + ' -o intranet.txt' : ''
+        const gogoCmd = t.listen ? "./gogo -i <intranet CIDR> -m ss --ping -p top2,win,db --proxy " + proxy : ''
+        const fscanCmd = t.listen ? "./fscan -h <intranet CIDR> -np -nobr -nopoc -socks5 " + t.listen + ' -o intranet.txt' : ''
         const legitLabel = t.legit === true
-          ? h('span', { className: 'rt-tag rt-tag-live', title: t.entry_kind_label || '' }, '目标侧通道')
+          ? h('span', { className: 'rt-tag rt-tag-live', title: t.entry_kind_label || '' }, "Target-side channel")
           : (t.legit === false
-              ? h('span', { className: 'rt-tag rt-tag-warn', title: '只在自己 VPS/自建服务器上开的通道，没有碰到目标 —— 不算边界突破/内网突破' }, '不算突破')
-              : h('span', { className: 'rt-tag', title: '未声明 entry_kind：请说明目标侧的那一端是什么（target-outbound / target-http / target-agent）' }, '待确认'))
+              ? h('span', { className: 'rt-tag rt-tag-warn', title: "A channel opened only on your own VPS/self-hosted server that never touches the target — not a boundary/intranet breach" }, "Not a breach")
+              : h('span', { className: 'rt-tag', title: "entry_kind not declared: specify what the target-side end is (target-outbound / target-http / target-agent)" }, "To confirm"))
         return h('div', { key: 't' + t.id, className: 'rt-sess' },
           h(CardHead, {
             children: [
               statusDot(t.status),
-              h('span', { className: 'rt-sess-title', title: proxy || t.listen }, proxy || '(未填监听地址)'),
+              h('span', { className: 'rt-sess-title', title: proxy || t.listen }, proxy || "(no listen address)"),
               h('span', { className: 'rt-tag rt-tag-passive' }, t.kind || 'tunnel'),
-              isSuo5(t.kind) ? null : h('span', { className: 'rt-tag rt-tag-warn' }, '非 suo5 标准通道'),
+              isSuo5(t.kind) ? null : h('span', { className: 'rt-tag rt-tag-warn' }, "Non-suo5 standard channel"),
               legitLabel,
-              t.reach ? h('span', { className: 'rt-tag' }, '可达 ' + t.reach) : null,
+              t.reach ? h('span', { className: 'rt-tag' }, "Reachable " + t.reach) : null,
             ],
             actions: [
               h('button', {
                 className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 },
                 onClick: () => copy('sock' + t.id, t.listen || ''),
-              }, copied === 'sock' + t.id ? '已复制' : '复制地址'),
+              }, copied === 'sock' + t.id ? "Copied" : "Copy address"),
               t.status === 'active'
-                ? h('button', { className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 }, onClick: () => markTunnel(t, 'down') }, '标记失效')
-                : h('button', { className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 }, onClick: () => markTunnel(t, 'active') }, '标记可用'),
+                ? h('button', { className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 }, onClick: () => markTunnel(t, 'down') }, "Mark inactive")
+                : h('button', { className: 'rt-btn', style: { padding: '0 6px', fontSize: 11 }, onClick: () => markTunnel(t, 'active') }, "Mark available"),
             ],
           }),
           h(Meta, { compact: true, className: 'rt-sess-meta', rows: [
-            ['代理地址', t.listen ? h('span', { className: 'rt-mono' }, proxy) : '未填监听地址'],
-            ['类型', (t.kind || 'tunnel') + (isSuo5(t.kind) ? '（标准通道）' : '')],
-            ['目标侧入口', t.entry ? h(ClampText, { text: t.entry, lines: 2, className: 'rt-http-line' }) : '未登记'],
-            ['跨越边界', legitLabel],
-            ['可达网段', t.reach || '未记录'],
-            ['所在资产', t.asset_ip || '—'],
-            ['最后检测', (t.last_check ? fmt(t.last_check) : '未检测')
-              + (t.latency_ms !== null && t.latency_ms !== undefined ? '（' + t.latency_ms + 'ms）' : '')],
-            ['建立', (t.created_at ? fmt(t.created_at) : '时间未知') + (t.found_by_agent ? ' · ' + t.found_by_agent : '')],
+            ["Proxy address", t.listen ? h('span', { className: 'rt-mono' }, proxy) : "Listen address not filled"],
+            ["Type", (t.kind || 'tunnel') + (isSuo5(t.kind) ? " (standard channel)" : '')],
+            ["Target-side entry", t.entry ? h(ClampText, { text: t.entry, lines: 2, className: 'rt-http-line' }) : "Not registered"],
+            ["Cross boundary", legitLabel],
+            ["Reachable subnets", t.reach || "Not recorded"],
+            ["Asset", t.asset_ip || '—'],
+            ["Last check", (t.last_check ? fmt(t.last_check) : "Not checked")
+              + (t.latency_ms !== null && t.latency_ms !== undefined ? "(" + t.latency_ms + "ms)" : '')],
+            ["Create", (t.created_at ? fmt(t.created_at) : "Time unknown") + (t.found_by_agent ? ' · ' + t.found_by_agent : '')],
           ] }),
-          t.check_note ? h(RawFold, { label: '检测说明（点击展开）', text: t.check_note }) : null,
-          t.note ? h(RawFold, { label: '备注（点击展开）', text: t.note }) : null,
+          t.check_note ? h(RawFold, { label: "Check notes (click to expand)", text: t.check_note }) : null,
+          t.note ? h(RawFold, { label: "Notes (click to expand)", text: t.note }) : null,
           /* 命令默认折叠：卡片首要信息是"这条通道能不能用、通向哪"，命令按需展开 */
           t.command ? h('details', { className: 'rt-sess-fold' },
-            h('summary', null, '建立命令（点击展开 / 复制）'),
-            h('div', Object.assign({ className: 'rt-code', title: '点击复制' }, clickable(() => copy('c' + t.id, t.command), { label: '复制命令' })),
-              copied === 'c' + t.id ? '已复制' : t.command)) : null,
+            h('summary', null, "Setup command (click to expand / copy)"),
+            h('div', Object.assign({ className: 'rt-code', title: "Click to copy" }, clickable(() => copy('c' + t.id, t.command), { label: "Copy command" })),
+              copied === 'c' + t.id ? "Copied" : t.command)) : null,
           t.status === 'active' && t.listen
             ? h('details', { className: 'rt-sess-fold' },
-                h('summary', null, '走这条隧道扫描（gogo / fscan 命令）'),
+                h('summary', null, "Scan through this tunnel (gogo / fscan commands)"),
                 h('div', { className: 'rt-sess-cmd' },
-                  h('div', Object.assign({ className: 'rt-code', title: '点击复制' }, clickable(() => copy('g' + t.id, gogoCmd), { label: '复制 gogo 命令' })),
-                    copied === 'g' + t.id ? '已复制' : gogoCmd),
-                  h('div', Object.assign({ className: 'rt-code', style: { display: 'block', marginTop: 3 }, title: '点击复制' }, clickable(() => copy('f' + t.id, fscanCmd), { label: '复制 fscan 命令' })),
-                    copied === 'f' + t.id ? '已复制' : fscanCmd)))
+                  h('div', Object.assign({ className: 'rt-code', title: "Click to copy" }, clickable(() => copy('g' + t.id, gogoCmd), { label: "Copy gogo command" })),
+                    copied === 'g' + t.id ? "Copied" : gogoCmd),
+                  h('div', Object.assign({ className: 'rt-code', style: { display: 'block', marginTop: 3 }, title: "Click to copy" }, clickable(() => copy('f' + t.id, fscanCmd), { label: "Copy fscan command" })),
+                    copied === 'f' + t.id ? "Copied" : fscanCmd)))
             : null)
       })
 
       return h('div', { className: 'rt-main' },
         h('div', { className: 'rt-toolbar' },
-          h('span', { style: { fontWeight: 600 } }, '会话与入口'),
-          h('span', { className: 'rt-tag' }, 'WebShell ' + (totals.webshellsOnline || 0) + '/' + (totals.webshells || 0) + ' 在线'),
-          h('span', { className: 'rt-tag' }, '隧道 ' + (totals.tunnelsActive || 0) + '/' + (totals.tunnels || 0) + ' 可用'),
-          h('span', { className: 'rt-tag' }, '凭据 ' + (totals.credentials || 0)),
-          h('span', { className: 'rt-tag' }, '访问会话 ' + (totals.access || 0)),
+          h('span', { style: { fontWeight: 600 } }, "Sessions & entries"),
+          h('span', { className: 'rt-tag' }, 'WebShell ' + (totals.webshellsOnline || 0) + '/' + (totals.webshells || 0) + " online"),
+          h('span', { className: 'rt-tag' }, "Tunnel " + (totals.tunnelsActive || 0) + '/' + (totals.tunnels || 0) + " available"),
+          h('span', { className: 'rt-tag' }, "Credentials " + (totals.credentials || 0)),
+          h('span', { className: 'rt-tag' }, "Access sessions " + (totals.access || 0)),
           h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn rt-btn-primary', disabled: busy, onClick: probe }, busy ? '检测中…' : '检测连通性'),
-          h('button', { className: 'rt-btn', onClick: load }, '刷新')),
+          h('button', { className: 'rt-btn rt-btn-primary', disabled: busy, onClick: probe }, busy ? "Checking…" : "Check connectivity"),
+          h('button', { className: 'rt-btn', onClick: load }, "Refresh")),
         msg ? h('div', { className: msg.err ? 'rt-err' : 'rt-foot' }, msg.err || msg.ok) : null,
         err ? h('div', { className: 'rt-err' }, err) : null,
         h('div', { className: 'rt-body', style: { overflow: 'auto' } },
           !shells.length && !tunnels.length
             ? h('div', { className: 'rt-empty' },
-                h('div', null, '还没有登记任何 WebShell 或隧道。'),
+                h('div', null, "No WebShells or tunnels registered yet."),
                 h('div', { style: { marginTop: 6, fontSize: 12 } },
-                  '拿到 WebShell 用 redteam_webshell_add；建好隧道用 redteam_tunnel_add（suo5 / socks5 / ssh -R）；之后智能体用 redteam_sessions 就能看到。'))
+                  "After getting a WebShell use redteam_webshell_add; after setting up a tunnel use redteam_tunnel_add (suo5 / socks5 / ssh -R); agents can then see them via redteam_sessions."))
             : null,
           hints.length ? h('div', { style: { padding: '8px 10px 0' } }, hints) : null,
           h(Section, {
             key: 'webshells', tone: 'queue', title: 'WebShell',
-            count: (totals.webshellsOnline || 0) + '/' + (totals.webshells || 0) + ' 在线',
-            sub: '已上线的可控入口',
+            count: (totals.webshellsOnline || 0) + '/' + (totals.webshells || 0) + " online",
+            sub: "Live controllable entries",
             open: sessCollapse.isOpen('shells', true), onToggle: sessCollapse.toggle('shells', true),
           }, shells.length
             ? h('div', { className: 'rt-sess-grid', style: { padding: 0 } }, shellCards)
-            : h('div', { className: 'rt-atest-meta' }, '暂无（拿到 WebShell 后用 redteam_webshell_add 登记）')),
+            : h('div', { className: 'rt-atest-meta' }, "None (register with redteam_webshell_add after getting a WebShell)")),
           h(Section, {
-            key: 'tunnels', tone: 'test', title: '内网隧道',
-            count: (totals.tunnelsActive || 0) + '/' + (totals.tunnels || 0) + ' 可用',
-            sub: '可直接给扫描器当代理用',
+            key: 'tunnels', tone: 'test', title: "Intranet tunnels",
+            count: (totals.tunnelsActive || 0) + '/' + (totals.tunnels || 0) + " available",
+            sub: "Can be used directly as a scanner proxy",
             open: sessCollapse.isOpen('tunnels', true), onToggle: sessCollapse.toggle('tunnels', true),
           }, tunnels.length
             ? h('div', { className: 'rt-sess-grid', style: { padding: 0 } }, tunnelCards)
-            : h('div', { className: 'rt-atest-meta' }, '暂无（建好隧道后用 redteam_tunnel_add 登记）'))))
+            : h('div', { className: 'rt-atest-meta' }, "None (register with redteam_tunnel_add after setting up a tunnel)"))))
 
     }
 
@@ -3663,17 +3664,17 @@ window.__ModuleLoader__.load({
         return { error: error }
       }
       componentDidCatch(error) {
-        try { console.error('[redteam-ui] 页面渲染出错:', error) } catch (e) { /* ignore */ }
+        try { console.error("[redteam-ui] page render error:", error) } catch (e) { /* ignore */ }
       }
       render() {
         if (this.state.error) {
           const msg = this.state.error && this.state.error.message ? this.state.error.message : String(this.state.error)
           return h('div', { className: 'rt-pane' },
-            h('div', { className: 'rt-err' }, '该页面渲染出错：' + msg),
+            h('div', { className: 'rt-err' }, "This page failed to render:" + msg),
             h('button', {
               className: 'rt-btn',
               onClick: () => { this.setState({ error: null }); setUI({ tab: 'assets' }) },
-            }, '回到资产测绘'))
+            }, "Back to asset mapping"))
         }
         return this.props.children
       }
@@ -3696,7 +3697,7 @@ window.__ModuleLoader__.load({
         setBusy(true)
         api({ op: eng ? 'prompts' : 'bootstrap', engagement: eng || undefined }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setErr((r && r.error) || '读取失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Failed to read"); return }
           setErr(null)
           if (r.roles) setRoles(r.roles)
         }, (e) => { setBusy(false); setErr(String((e && e.message) || e)) })
@@ -3713,48 +3714,48 @@ window.__ModuleLoader__.load({
       const max = concurrency ? concurrency.max : 3
       return h('div', { className: 'rt-main' },
         h('div', { className: 'rt-toolbar' },
-          h('span', { style: { fontWeight: 600 } }, '作战智能体'),
-          h('span', { className: 'rt-tag rt-tag-passive' }, '并发上限 ' + max),
+          h('span', { style: { fontWeight: 600 } }, "Combat agents"),
+          h('span', { className: 'rt-tag rt-tag-passive' }, "Concurrency limit " + max),
           used === null
-            ? h('span', { className: 'rt-tag' }, '占用未知')
-            : h('span', { className: 'rt-tag' + (used >= max ? ' rt-tag-warn' : ' rt-tag-live') }, '在跑 ' + used + ' / 剩余 ' + Math.max(max - used, 0)),
+            ? h('span', { className: 'rt-tag' }, "Usage unknown")
+            : h('span', { className: 'rt-tag' + (used >= max ? ' rt-tag-warn' : ' rt-tag-live') }, "Running " + used + " / remaining " + Math.max(max - used, 0)),
           h('div', { className: 'rt-spacer' }),
-          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? '读取中…' : '刷新')),
+          h('button', { className: 'rt-btn', disabled: busy, onClick: load }, busy ? "Reading…" : "Refresh")),
         h('div', { className: 'rt-pane' },
           err ? h('div', { className: 'rt-err' }, err) : null,
           (() => {
             const running = (concurrency && concurrency.running) || []
             return h('div', { className: 'rt-card' },
-              h('h4', null, '编队状态'),
+              h('h4', null, "Roster status"),
               running.length
                 ? h('div', { style: { fontSize: 12, lineHeight: 1.8 } }, running.map((x, i) => h('div', { key: 'run' + i },
                     h('span', { className: 'rt-tag rt-tag-live' }, x.activity || 'running'), ' ',
-                    h('b', null, x.label || x.parent || '子智能体'), x.mode ? ' · ' + x.mode : '')))
-                : h('div', { className: 'rt-foot' }, '当前没有在跑的执行智能体；派活后这里会显示角色和活动。'))
+                    h('b', null, x.label || x.parent || "Subagents"), x.mode ? ' · ' + x.mode : '')))
+                : h('div', { className: 'rt-foot' }, "No execution agents running; roles and activity will appear here after dispatching."))
           })(),
           h('div', { className: 'rt-card' },
-            h('h4', null, '并发规则（硬约束）'),
+            h('h4', null, "Concurrency rules (hard constraints)"),
             h('div', { style: { fontSize: 12, lineHeight: 1.7 } },
-              '· 同一靶标**同时最多 ' + max + ' 个执行智能体**；主会话派活前用 `redteam_agent_slot` 占位，满了直接拒绝。',
+              "· Per target, **at most " + max + " execution agents**; the main session claims a slot with `redteam_agent_slot` before dispatching, and is refused when full.",
               h('br'),
-              '· **默认一个一个派、按顺序推进**；只有确实互不依赖的活才并行。',
+              "· **By default dispatch one at a time, in order**; parallelize only truly independent work.",
               h('br'),
-              '· 每个会话有**自己的靶标绑定**：多会话并行不会把报告写串（子智能体继承父会话的靶标）。')),
+              "· Each session has **its own target binding**: parallel sessions won't mix up reports (subagents inherit the parent session's target).")),
           h('div', { className: 'rt-card' },
-            h('h4', null, '六个角色'),
+            h('h4', null, "Six roles"),
             h('div', { style: { fontSize: 12, lineHeight: 1.8 } },
-              '① 信息收集 `recon` —— 只收集资产，把单位资产收集完整（含边缘与未备案资产）', h('br'),
-              '② 资产梳理 `assess` —— 一条一条过，评易打性并全部落库', h('br'),
-              '③ 漏洞发现 `vuln-scan` —— 先查库去重 → Nday/1day 优先 → 接口未授权探测', h('br'),
-              '④ 漏洞利用 `exploit` —— 先拿服务器权限（冰蝎/哥斯拉马）+ 建 suo5 隧道，再打其它得分项', h('br'),
-              '⑤ 内网渗透 `internal` —— 走隧道，自己按 ①②③④ 四个子阶段做内网（叶子节点，不派活）', h('br'),
-              '⑥ 主会话 `plan` —— 只做计划、派活、汇总、汇报，不动手')),
+              "① Recon `recon` — only collect assets; collect the unit's assets completely (including edge and unregistered assets)", h('br'),
+              "② Asset assessment `assess` — go through one by one, rate exploitability, and store all in the DB", h('br'),
+              "③ Vulnerability discovery `vuln-scan` — dedupe from the DB first → Nday/1day first → unauthorized API probing", h('br'),
+              "④ Exploitation `exploit` — first gain server access (Behinder/Godzilla shell) + set up a suo5 tunnel, then pursue other scoring items", h('br'),
+              "⑤ Intranet penetration `internal` — go through the tunnel and run the four sub-phases ①②③④ for the intranet yourself (leaf node; does not dispatch work)", h('br'),
+              "⑥ Main session `plan` — only plans, dispatches, aggregates, and reports; does not act directly")),
           h(ConcurrencyCard, { concurrency, onSaved: load }),
           h('details', { className: 'rt-card' },
             h('summary', { style: { cursor: 'pointer', fontWeight: 600 } },
-              '角色提示词（按靶标存，点开编辑）'),
+              "Role prompts (stored per target; click to edit)"),
             h('div', { style: { fontSize: 11.5, color: 'var(--dsw-alias-label-secondary)', margin: '4px 0 6px' } },
-              '完整编辑器默认收起：演练中改提示词是低频操作，先看编队状态；改完点保存，只影响当前靶标。'),
+              "The full editor is collapsed by default: editing prompts mid-exercise is rare, so check the roster first; save only affects the current target."),
             h(PromptsTab, { engagement: eng, refreshKey: refreshKey }))))
     }
 
@@ -3774,8 +3775,8 @@ window.__ModuleLoader__.load({
 
       const limit = info.limit || 10
       const used = typeof info.used === 'number' ? info.used : null
-      const source = info.source === 'settings' ? '面板中设置'
-        : info.source === 'env' ? '环境变量 REDTEAM_MAX_AGENTS' : '默认值'
+      const source = info.source === 'settings' ? "Set in panel"
+        : info.source === 'env' ? "Env var REDTEAM_MAX_AGENTS" : "Default"
       const n = Number(draft)
       const invalid = !Number.isFinite(n) || Math.floor(n) !== n || n < 1 || n > limit
       const save = () => {
@@ -3783,31 +3784,31 @@ window.__ModuleLoader__.load({
         setBusy(true); setMsg(null)
         api({ op: 'setAgentsMax', max: n }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '保存失败' }); return }
-          setMsg({ ok: '已保存：并发上限 ' + r.max + '（立即生效，不用重启）' })
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Save failed" }); return }
+          setMsg({ ok: "Saved: concurrency limit " + r.max + " (takes effect immediately; no restart)" })
           if (props.onSaved) props.onSaved()
         }, (e) => { setBusy(false); setMsg({ err: String((e && e.message) || e) }) })
       }
       return h('div', { className: 'rt-card' },
-        h('h4', null, '并发数量'),
+        h('h4', null, "Concurrency"),
         h('div', { style: { fontSize: 12, lineHeight: 1.8, marginBottom: 8 } },
-          '同一靶标**同时最多几个执行智能体**。当前生效：**' + (info.max || '?') + '**'
-          + (used === null ? '' : '（在跑 ' + used + '，剩余 ' + Math.max((info.max || 0) - used, 0) + '）')
-          + '，来源：' + source + '。改完**立即生效**，不用重启。'),
+          "**Max execution agents per target at once**. Currently in effect: **" + (info.max || '?') + '**'
+          + (used === null ? '' : " (running " + used + ", remaining " + Math.max((info.max || 0) - used, 0) + ")")
+          + ", source:" + source + ". Changes take effect **immediately**; no restart needed."),
         h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
           h('input', {
             className: 'rt-input', style: { width: 90 }, type: 'number', min: 1, max: limit,
             value: draft, onChange: (e) => setDraft(e.target.value),
           }),
-          h('span', { style: { fontSize: 11.5, color: 'var(--dsw-alias-label-secondary)' } }, '范围 1 – ' + limit),
+          h('span', { style: { fontSize: 11.5, color: 'var(--dsw-alias-label-secondary)' } }, "Range 1 – " + limit),
           h('button', { className: 'rt-btn rt-btn-primary', disabled: busy || invalid, onClick: save },
-            busy ? '保存中…' : '保存'),
+            busy ? "Saving…" : "Save"),
           msg && msg.err ? h('span', { style: { fontSize: 12, color: 'var(--rt-danger, #d33)' } }, msg.err) : null,
           msg && msg.ok ? h('span', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)' } }, msg.ok) : null),
         h('div', { className: 'rt-note', style: { marginTop: 8 } },
-          '⚠️ 调大不等于更快：**同一个模型 API Key 的并发/速率上限是共享的**，同时派太多会互相挤占，'
-          + '表现为排队等待、超时、返回被截断甚至限流报错 —— 反而让测试结果不稳定（漏测、半途而废）。'
-          + '建议从 2–3 开始，只有在确认 Key 的额度足够、任务之间确实互不依赖时才调大。'))
+          "⚠️ Raising it doesn't mean faster: **concurrency/rate limits are shared per model API key**, so dispatching too many at once makes them compete,"
+          + "It shows up as queueing, timeouts, truncated responses, or even rate-limit errors — making test results less stable (missed tests, work abandoned halfway)."
+          + "Start with 2–3; raise it only when the key's quota is sufficient and tasks are truly independent."))
     }
 
     /**
@@ -3831,7 +3832,7 @@ window.__ModuleLoader__.load({
           setBusy(false)
           if (!r || r.ok === false) {
             /* 开发态或查不到 GitHub Release：只显示当前版本，不报错打扰用户 */
-            if (!silent) setErr((r && r.error) || '检查更新失败')
+            if (!silent) setErr((r && r.error) || "Failed to check for updates")
             api({ op: 'version' }).then((v) => { if (v && v.ok !== false) setInfo(v) }, () => {})
             return
           }
@@ -3850,8 +3851,8 @@ window.__ModuleLoader__.load({
         setMsg(null)
         api({ op: 'updateApply', target: (info && info.latest) || undefined }).then((r) => {
           setBusy(false)
-          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || '更新失败' }); return }
-          setMsg({ ok: '已安装 ' + (r.installed || '') + '，正在重启 dsh web…' })
+          if (!r || r.ok === false) { setMsg({ err: (r && r.error) || "Update failed" }); return }
+          setMsg({ ok: "Installed " + (r.installed || '') + ", restarting dsh web…" })
           /* 重启会断开这个页面：倒计时提示用户稍后刷新 */
           setCountdown(6)
           const t = setInterval(() => {
@@ -3873,54 +3874,54 @@ window.__ModuleLoader__.load({
       return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } },
         h('span', {
           className: 'rt-tag' + (hasNew ? ' rt-tag-warn' : ''),
-          title: ('当前版本 ' + (current || '未知') + (latest ? '\n最新版本 ' + latest : '')
-            + ((mode === 'dev' || mode === 'source') ? '\n安装方式：本地源码（未走包管理器）' : mode === 'package' ? '\n安装方式：包安装' : '')
-            + (info && info.check_error ? '\n检查失败：' + info.check_error : '')),
+          title: ("Current version " + (current || "Unknown") + (latest ? "\nLatest version " + latest : '')
+            + ((mode === 'dev' || mode === 'source') ? "\nInstall method: local source (not via package manager)" : mode === 'package' ? "\nInstall method: package" : '')
+            + (info && info.check_error ? "\nCheck failed:" + info.check_error : '')),
         }, 'v' + (current || '?')),
         hasNew
           ? h('button', {
               className: 'rt-btn rt-btn-primary', disabled: busy,
               onClick: () => { setOpen(true); setMsg(null) },
-              title: '发现新版本 ' + latest + '：点击查看并一键更新（会重启 dsh web）',
-            }, busy ? '检查中…' : '有新版本 v' + latest)
+              title: "New version found " + latest + ": click to view and update in one click (restarts dsh web)",
+            }, busy ? "Checking…" : "New version v" + latest)
           : h('button', {
               className: 'rt-btn', disabled: busy, onClick: () => check(false),
-              title: '重新检查 npm 上的最新版本',
-            }, busy ? '检查中…' : '检查更新'),
+              title: "Recheck the latest version on npm",
+            }, busy ? "Checking…" : "Check for updates"),
         open
           ? h('div', { className: 'rt-modal', 'aria-hidden': 'true', onClick: () => setOpen(false) },
               h('div', { className: 'rt-modal-box', onClick: (e) => e.stopPropagation() },
-                h('h4', { style: { marginTop: 0 } }, '更新 RedTeam 模式'),
-                h('div', { className: 'rt-kv' }, h('b', null, '当前版本'), h('span', null, current || '未知')),
-                h('div', { className: 'rt-kv' }, h('b', null, '最新版本'), h('span', null, latest || '未知')),
-                h('div', { className: 'rt-kv' }, h('b', null, '安装方式'),
-                  h('span', null, (mode === 'dev' || mode === 'source') ? '本地源码' : mode === 'package' ? '包安装（' + ((info.install && info.install.packageManager) || 'npm') + '）' : '未知')),
+                h('h4', { style: { marginTop: 0 } }, "Update RedTeam Mode"),
+                h('div', { className: 'rt-kv' }, h('b', null, "Current version"), h('span', null, current || "Unknown")),
+                h('div', { className: 'rt-kv' }, h('b', null, "Latest version"), h('span', null, latest || "Unknown")),
+                h('div', { className: 'rt-kv' }, h('b', null, "Install method"),
+                  h('span', null, (mode === 'dev' || mode === 'source') ? "Local source" : mode === 'package' ? "Package install (" + ((info.install && info.install.packageManager) || 'npm') + ")" : "Unknown")),
                 info && info.install && info.install.dir
-                  ? h('div', { className: 'rt-kv' }, h('b', null, '安装位置'), h('span', { className: 'rt-mono' }, info.install.dir))
+                  ? h('div', { className: 'rt-kv' }, h('b', null, "Install location"), h('span', { className: 'rt-mono' }, info.install.dir))
                   : null,
                 blockers.length
                   ? h('div', { className: 'rt-hint' },
-                      h('div', { style: { fontWeight: 600, marginBottom: 4 } }, '现在不能更新：'),
+                      h('div', { style: { fontWeight: 600, marginBottom: 4 } }, "Cannot update right now:"),
                       blockers.map((b, i) => h('div', { key: 'b' + i }, '· ' + b)))
                   : null,
                 notes.length
                   ? h('div', { className: 'rt-foot', style: { padding: '4px 0' } }, notes.map((n, i) => h('div', { key: 'n' + i }, n)))
                   : null,
                 h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', margin: '8px 0' } },
-                  '更新过程：安装新版本 → 自动重启 dsh web（当前页面会断开，约 5–10 秒后自动刷新）。'
-                  + '重启前会检查有没有智能体在跑，有就拦住不动。'),
+                  "Update process: install the new version → auto-restart dsh web (the current page disconnects and auto-refreshes in about 5–10 seconds)."
+                  + "Before restarting it checks whether any agent is running and blocks if so."),
                 msg ? h('div', { className: msg.err ? 'rt-err' : 'rt-foot' }, msg.err || msg.ok) : null,
                 countdown > 0
-                  ? h('div', { className: 'rt-foot' }, 'dsh web 正在重启，' + countdown + ' 秒后自动刷新页面…')
+                  ? h('div', { className: 'rt-foot' }, "dsh web is restarting," + countdown + " seconds before the page auto-refreshes…")
                   : null,
                 h('div', { style: { display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 } },
-                  h('button', { className: 'rt-btn', onClick: () => setOpen(false) }, '关闭'),
+                  h('button', { className: 'rt-btn', onClick: () => setOpen(false) }, "Close"),
                   h('button', {
                     className: 'rt-btn rt-btn-primary',
                     disabled: busy || blockers.length > 0,
-                    title: (mode === 'dev' || mode === 'source') ? '把 npm 发布版装进 profile（本地源码改动不再生效）' : blockers.length ? '先解决上面的阻塞项' : '安装并重启',
+                    title: (mode === 'dev' || mode === 'source') ? "Install the npm release into the profile (local source changes no longer take effect)" : blockers.length ? "Resolve the blocking items above first" : "Install and restart",
                     onClick: apply,
-                  }, busy ? '更新中…' : '一键更新并重启'))))
+                  }, busy ? "Updating…" : "Update and restart in one click"))))
           : null)
     }
 
@@ -4011,7 +4012,7 @@ window.__ModuleLoader__.load({
       const loadSnapshot = (id) => {
         if (!id) { setSnapshot(null); return }
         api({ op: 'snapshot', engagement: id }).then((r) => {
-          if (!r || r.ok === false) { setErr((r && r.error) || '加载失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Load failed"); return }
           setErr(null)
           setSnapshot(r)
         }, (e) => setErr(String((e && e.message) || e)))
@@ -4078,7 +4079,7 @@ window.__ModuleLoader__.load({
 
       React.useEffect(() => {
         api({ op: 'bootstrap' }).then((r) => {
-          if (!r || r.ok === false) { setErr((r && r.error) || '无法连接资产库'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Cannot connect to asset DB"); return }
           const list = r.engagements || []
           setEngagements(list)
           const fallback = r.current || (list[0] && list[0].id) || null
@@ -4107,7 +4108,7 @@ window.__ModuleLoader__.load({
         setCreating(true)
         api({ op: 'openEngagement', name: name }).then((r) => {
           setCreating(false)
-          if (!r || r.ok === false) { setErr((r && r.error) || '创建失败'); return }
+          if (!r || r.ok === false) { setErr((r && r.error) || "Create failed"); return }
           setNewName('')
           refreshList(r.engagement && r.engagement.id)
         }, (e) => { setCreating(false); setErr(String((e && e.message) || e)) })
@@ -4182,21 +4183,21 @@ window.__ModuleLoader__.load({
 
       const stats = (snapshot && snapshot.stats) || {}
       const tabs = [
-        ['assets', '资产测绘'], ['agents', '智能体'], ['sessions', '会话隧道'],
-        ['artifacts', '凭据与文件'],
-        ['findings', '漏洞战果'],
-        ['scores', '得分目标'], ['report', '报告'],
-        ['knowledge', '知识库'],
+        ['assets', "Asset mapping"], ['agents', "Agent"], ['sessions', "Session tunnels"],
+        ['artifacts', "Credentials & files"],
+        ['findings', "Vulnerability results"],
+        ['scores', "Scoring target"], ['report', "Report"],
+        ['knowledge', "Knowledge base"],
         /* 「智能体提示词」已并入「智能体」页：并发数量配置与角色提示词编辑在同一处 */
-        ['skills', '技能库'],
+        ['skills', "Skills"],
       ]
       /* 5 个一级分区；二级仍是原来的 9 个页签。一级只负责分组，不重复渲染业务页。 */
       const TAB_GROUPS = [
-        { key: 'overview', label: '态势', tabs: ['overview'] },
-        { key: 'assets', label: '资产', tabs: ['assets'] },
-        { key: 'results', label: '成果', tabs: ['findings', 'scores'] },
-        { key: 'report', label: '报告', tabs: ['report'] },
-        { key: 'resources', label: '资源', tabs: ['sessions', 'artifacts', 'knowledge', 'skills', 'agents'] },
+        { key: 'overview', label: "Situation", tabs: ['overview'] },
+        { key: 'assets', label: "Assets", tabs: ['assets'] },
+        { key: 'results', label: "Achievements", tabs: ['findings', 'scores'] },
+        { key: 'report', label: "Report", tabs: ['report'] },
+        { key: 'resources', label: "Resources", tabs: ['sessions', 'artifacts', 'knowledge', 'skills', 'agents'] },
       ]
       const groupOf = (tab) => TAB_GROUPS.find((g) => g.tabs.indexOf(tab) !== -1) || TAB_GROUPS[1]
       const activeGroup = groupOf(st.tab)
@@ -4232,17 +4233,17 @@ window.__ModuleLoader__.load({
       else if (!eng) {
         body = h('div', { className: 'rt-pane' },
           h('div', { className: 'rt-card' },
-            h('h4', null, '还没有靶标'),
+            h('h4', null, "No targets yet"),
             h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', marginBottom: 8 } },
-              '输入攻防演练靶标单位名称，创建演练并开始资产测绘。'),
+              "Enter the exercise target unit name to create the exercise and start asset mapping."),
             h('div', { style: { display: 'flex', gap: 8 } },
               h('input', {
-                className: 'rt-input', style: { flex: 1 }, placeholder: '例如：示例科技有限公司',
+                className: 'rt-input', style: { flex: 1 }, placeholder: "e.g. Example Technology Co., Ltd.",
                 value: newName, onChange: (e) => setNewName(e.target.value),
                 onKeyDown: (e) => { if (e.key === 'Enter') openEngagement() },
               }),
               h('button', { className: 'rt-btn rt-btn-primary', disabled: creating, onClick: () => openEngagement() },
-                creating ? '创建中…' : '创建靶标'))))
+                creating ? "Creating…" : "Create target"))))
       } else if (st.tab === 'assets') body = h(AssetsTab, { engagement: eng, snapshot: snapshot, refreshKey: refreshKey, onRefresh: refreshAll, onData: () => loadSnapshot(eng) })
       /* 「当前测试」已并入资产测绘页（左侧 C 段分组同级入口），旧的 #testing 链接落到资产页 */
       else if (st.tab === 'testing') body = h(AssetsTab, { engagement: eng, snapshot: snapshot, refreshKey: refreshKey, onRefresh: refreshAll, onData: () => loadSnapshot(eng) })
@@ -4264,8 +4265,8 @@ window.__ModuleLoader__.load({
         full ? null : h('div', { className: 'rt-grip', onMouseDown: startResize }),
         h('div', { className: 'rt-head' },
           h('div', { className: 'rt-title' }, h('span', { className: 'rt-dot' }),
-            full ? 'RedTeam 全面浏览' : 'RedTeam 控制台',
-            full ? h('span', { className: 'rt-tag', style: { marginLeft: 6 } }, '独立窗口') : null),
+            full ? "RedTeam Full View" : "RedTeam Console",
+            full ? h('span', { className: 'rt-tag', style: { marginLeft: 6 } }, "Separate window") : null),
           /* 「跟随会话」状态：一眼看清面板显示的是不是当前会话的靶标。
              判定顺序 = 手选优先 → 落盘绑定 → 标题反查 → 未绑靶标：
              · 手选过（黄，可点回本会话靶标）：本会话内不再自动跟随，如实说"未跟随"；
@@ -4278,8 +4279,8 @@ window.__ModuleLoader__.load({
                 ? h('span', {
                     className: 'rt-tag ' + (boundEng !== null ? 'rt-tag-warn' : 'rt-tag-passive'),
                     title: boundEng !== null
-                      ? '你为这个会话手选过靶标，面板不再自动跟随；点它切回本会话绑定的「' + boundEng + '」'
-                      : '你为这个会话手选过靶标，面板不再自动跟随（本会话在服务端还没有绑定记录）',
+                      ? "You manually selected a target for this session, so the panel no longer follows automatically; click to switch back to this session's bound \"" + boundEng + "\""
+                      : "You manually selected a target for this session, so the panel no longer follows automatically (this session has no server-side binding yet)",
                     onClick: boundEng !== null
                       ? () => {
                           manualPickRef.current = null
@@ -4288,18 +4289,18 @@ window.__ModuleLoader__.load({
                           setEng(boundEng); rememberEngagement(boundEng); loadSnapshot(boundEng)
                         }
                       : undefined,
-                  }, boundEng !== null ? '未跟随：' + boundEng : '未跟随 · 手选')
+                  }, boundEng !== null ? "Not following:" + boundEng : "Not following · manual")
                 : (boundEng !== null && boundEng === eng
-                    ? h('span', { className: 'rt-tag rt-tag-live', title: '面板正跟随当前会话绑定的靶标：切会话会自动切换' }, '跟随会话')
+                    ? h('span', { className: 'rt-tag rt-tag-live', title: "The panel is following the target bound to the current session: switching sessions switches automatically" }, "Follow session")
                     : (following && followSource === 'title'
                         ? h('span', {
                             className: 'rt-tag rt-tag-live',
-                            title: '这个会话没有落盘绑定，按**会话标题**（工作目录名 = 单位名）反查到「' + eng + '」',
-                          }, '跟随会话 · 按标题')
+                            title: "This session has no storage binding; matched by **session title** (working directory name = unit name) to \"" + eng + "\"",
+                          }, "Follow session · by title")
                         : h('span', {
                             className: 'rt-tag rt-tag-passive',
-                            title: '当前会话还没绑定靶标：打开靶标或让智能体开工后，面板会自动切过来。',
-                          }, '本会话未绑靶标')))),
+                            title: "The current session has no bound target yet: open a target or let an agent start working, and the panel will switch automatically.",
+                          }, "This session has no bound target")))),
           h('select', {
             className: 'rt-input', style: { maxWidth: '170px' }, value: eng || '',
             onChange: (e) => {
@@ -4323,26 +4324,26 @@ window.__ModuleLoader__.load({
           h('div', { className: 'rt-spacer' }),
           h(VersionBar, null),
           full
-            ? h('button', { className: 'rt-btn', title: '回到带侧栏的普通界面（或按 Esc）', onClick: exitFull }, '退出全屏')
+            ? h('button', { className: 'rt-btn', title: "Return to the normal sidebar view (or press Esc)", onClick: exitFull }, "Exit fullscreen")
             : null,
-          h('button', { className: 'rt-btn', title: '刷新名册、快照与当前页面数据', onClick: refreshAll }, '刷新'),
+          h('button', { className: 'rt-btn', title: "Refresh roster, snapshot, and current page data", onClick: refreshAll }, "Refresh"),
           full ? null : h('button', {
             className: 'rt-btn',
-            title: isDesktopShell() ? '在当前窗口全屏打开完整控制台（Esc 退出）' : '在新浏览器窗口打开完整控制台',
+            title: isDesktopShell() ? "Open the full console fullscreen in the current window (Esc to exit)" : "Open the full console in a new browser window",
             onClick: openFull,
-          }, '全面浏览'),
-          full ? null : h('button', { className: 'rt-btn', title: '收起面板（对话列恢复全宽）', onClick: () => setUI({ open: false }) }, '收起')),
+          }, "Full view"),
+          full ? null : h('button', { className: 'rt-btn', title: "Collapse panel (conversation column returns to full width)", onClick: () => setUI({ open: false }) }, "Collapse")),
         /* 页签栏用标准 tablist/tab 角色：读屏软件据此播报「第几个页签、是否选中」。
            键盘用户 Tab 进来后可用 Enter/Space 切换（由 clickable 提供）。 */
         /* 一级：5 个分区，只切换分组；二级：9 个业务页签，隐藏不属于当前分区的。
            二级全部保留在 DOM 里（display:none），这样键盘/读屏的 tab 语义仍是 9 个，
            测试也能按标签直接点到任意页签。 */
-        h('div', { className: 'rt-tabs rt-tabs-groups', role: 'navigation', 'aria-label': '控制台分区' },
+        h('div', { className: 'rt-tabs rt-tabs-groups', role: 'navigation', 'aria-label': "Console sections" },
           TAB_GROUPS.map((g) => {
             const on = activeGroup.key === g.key
             return h('div', Object.assign({}, clickable(() => goTab(g.tabs[0]), { label: g.label }), {
               key: g.key, className: 'rt-tab rt-tab-group' + (on ? ' on' : ''),
-              title: '切换到「' + g.label + '」分区',
+              title: "Switch to \"" + g.label + "\" section",
             }), g.label)
           })),
         h('div', { className: 'rt-tabs rt-tabs-sub', role: 'tablist' }, tabs.map((t) => {
@@ -4352,22 +4353,22 @@ window.__ModuleLoader__.load({
             role: 'tab',
             'aria-selected': st.tab === t[0] ? 'true' : 'false',
             style: visible ? undefined : { display: 'none' },
-            title: unreadOf(t[0]) ? t[1] + '：有新内容，点开看过红点就会消失' : t[1],
+            title: unreadOf(t[0]) ? t[1] + ": new content; open it and the red dot disappears" : t[1],
           }), t[1], unreadOf(t[0])
             /* 红点是纯视觉信息，给读屏软件一个文字替代 */
-            ? h('span', { className: 'rt-tab-dot', 'aria-label': '有新内容' })
+            ? h('span', { className: 'rt-tab-dot', 'aria-label': "New content" })
             : null)
         })),
         h('div', { className: 'rt-body' }, h(RtBoundary, { key: st.tab }, body)),
         h('div', { className: 'rt-foot' },
           h('div', { className: 'rt-spacer' }),
-          full ? h('span', null, '按 Esc 或点右上角「退出全面浏览」回到带侧栏的界面') : null,
+          full ? h('span', null, "Press Esc or click \"Exit full view\" in the top-right to return to the sidebar view") : null,
           h('span', null, 'SQLite · ' + (snapshot && snapshot.engagement ? snapshot.engagement.name : '')),
           sid === null
             ? null
-            : h('span', { title: '当前会话 ' + sid + (sessionTitle ? '（' + sessionTitle + '）' : '')
-                + '；面板显示的靶标来自：' + (FOLLOW_SOURCE[followSource] || '未知') },
-                '会话 ' + sid.slice(0, 8) + (followSource ? ' · ' + (FOLLOW_SOURCE[followSource] || '') : ''))))
+            : h('span', { title: "Current session " + sid + (sessionTitle ? "(" + sessionTitle + ")" : '')
+                + "; the target shown in the panel comes from:" + (FOLLOW_SOURCE[followSource] || "Unknown") },
+                "Session " + sid.slice(0, 8) + (followSource ? ' · ' + (FOLLOW_SOURCE[followSource] || '') : ''))))
     }
 
     /* ---------------------------------------------------------- 入口按钮 */
@@ -4375,7 +4376,7 @@ window.__ModuleLoader__.load({
       const st = useUI()
       return h('button', {
         className: 'rt-icon-btn' + (st.open ? ' on' : ''),
-        title: 'RedTeam 控制台（常驻右侧栏）',
+        title: "RedTeam Console (persistent right sidebar)",
         onClick: () => setUI({ open: !st.open }),
       }, h('span', { style: { fontSize: 14 } }, '⛨'), props.wide ? h('span', null, 'RedTeam') : null)
     }
@@ -4391,7 +4392,7 @@ window.__ModuleLoader__.load({
       React.useEffect(() => { setSessionId(sessionId, title) }, [sessionId, title])
       return h('button', {
         className: 'rt-hbtn' + (st.open ? ' on' : ''),
-        title: 'RedTeam 控制台（常驻右侧栏）',
+        title: "RedTeam Console (persistent right sidebar)",
         onClick: () => setUI({ open: !st.open }),
       }, '⛨ RedTeam')
     }
@@ -4402,10 +4403,10 @@ window.__ModuleLoader__.load({
       return h('button', {
         className: 'rt-icon-btn',
         title: desktop
-          ? '全面浏览：在当前窗口全屏打开完整控制台（Esc 退出）'
-          : '全面浏览：在新窗口打开完整控制台（当前窗口不受影响；新窗口内按 Esc 退出）',
+          ? "Full view: open the full console fullscreen in the current window (Esc to exit)"
+          : "Full view: open the full console in a new window (current window unaffected; press Esc in the new window to exit)",
         onClick: openFullView,
-      }, h('span', { style: { fontSize: 14 } }, '⛶'), props.wide ? h('span', null, '全面浏览') : null)
+      }, h('span', { style: { fontSize: 14 } }, '⛶'), props.wide ? h('span', null, "Full view") : null)
     }
 
     /* ---------------------------------------------------------- 插件入口 */
@@ -4443,7 +4444,7 @@ window.__ModuleLoader__.load({
         (props) => h(SidebarButton, props),
       ))
       ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register(
-        { name: 'sidebar.footer.action', id: 'redteam-full', order: 51, label: '全面浏览' },
+        { name: 'sidebar.footer.action', id: 'redteam-full', order: 51, label: "Full view" },
         (props) => h(FullButton, props),
       ))
       ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register(

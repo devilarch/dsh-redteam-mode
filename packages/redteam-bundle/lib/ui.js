@@ -36,7 +36,7 @@ const sameDir = (a, b) => {
  *  把分类写进描述，模型检索和面板分组才能同时看到。 */
 const skillCategoryOf = (description) => {
   const m = /^【([^】]{1,12})】/.exec(String(description || ''))
-  return m === null ? '未分类' : m[1]
+  return m === null ? "Uncategorized" : m[1]
 }
 
 /** Cordis 插件名。 */
@@ -145,8 +145,8 @@ async function updatePreflight(ctx) {
   const installedInNodeModules = existsSync(join(installedDir, 'package.json'))
   const sourceInstall = declared === null && !installedInNodeModules
   if (sourceInstall) {
-    notes.push('当前是**本地源码安装**（profile 依赖里没有 ' + pkg.name + '）：点击更新会把发布版'
-      + '装进 profile 的 node_modules，本地源码改动不再生效；装完这次以后就能正常用一键更新。')
+    notes.push("Currently a **local source install** (the profile dependencies don't have " + pkg.name + "): clicking update installs the release"
+      + " into the profile's node_modules; local source changes no longer take effect. After this install, one-click updates work normally.")
   }
 
   /* ② 有智能体在跑：重启会打断它们 */
@@ -170,7 +170,7 @@ async function updatePreflight(ctx) {
     }
   } catch { /* 注册表不可用就不挡（只是少了一层保护） */ }
   if (running.length > 0) {
-    blockers.push('有 ' + running.length + ' 个智能体正在跑（' + running.map((r) => r.label).join('、') + '）：更新要重启 dsh web，会打断它们。请等它们结束。')
+    blockers.push("There are " + running.length + " agents running (" + running.map((r) => r.label).join(', ') + "): updating restarts dsh web and will interrupt them. Wait for them to finish.")
   }
   return { dir, declared, packageManager: packageManagerOf(dir), sourceInstall, running, blockers, notes }
 }
@@ -223,22 +223,22 @@ export async function fetchGithubRelease(version) {
     })
   } catch (error) {
     clearTimeout(timer)
-    return { ok: false, error: '连接 GitHub Release 失败：' + String((error && error.message) || error).slice(0, 200) }
+    return { ok: false, error: "Failed to connect to GitHub Release: " + String((error && error.message) || error).slice(0, 200) }
   }
   clearTimeout(timer)
   if (!res.ok) {
     return {
       ok: false,
-      error: '查询 GitHub Release 失败（HTTP ' + res.status + '）'
-        + (res.status === 403 ? '：可能是 GitHub API 限流，稍后再试。' : ''),
+      error: "Failed to query GitHub Release (HTTP " + res.status + ')'
+        + (res.status === 403 ? ": possibly GitHub API rate limiting; try again later." : ''),
     }
   }
   let release
-  try { release = await res.json() } catch { return { ok: false, error: 'GitHub Release 返回不是 JSON。' } }
+  try { release = await res.json() } catch { return { ok: false, error: "GitHub Release response is not JSON." } }
   const latest = githubReleaseVersion(release)
-  if (!/^\d+\.\d+\.\d+/.test(latest)) return { ok: false, error: 'GitHub Release tag 不是版本号：' + String(release.tag_name || '') }
+  if (!/^\d+\.\d+\.\d+/.test(latest)) return { ok: false, error: "GitHub Release tag is not a version number: " + String(release.tag_name || '') }
   const asset = releaseAssetOf(release, latest)
-  if (asset === null) return { ok: false, error: 'GitHub Release ' + release.tag_name + ' 没有可用的 .tgz 附件。' }
+  if (asset === null) return { ok: false, error: 'GitHub Release ' + release.tag_name + " has no usable .tgz asset." }
   return {
     ok: true, latest, source: 'github', tag: release.tag_name,
     release_url: release.html_url || ('https://github.com/' + UPDATE_REPO + '/releases/tag/' + release.tag_name),
@@ -259,7 +259,7 @@ export async function checkLatest() {
 /** 按版本查 Release；用于“更新到指定版本”。 */
 async function checkRelease(version) {
   const wanted = String(version || '').replace(/^v/, '')
-  if (!/^\d+\.\d+\.\d+/.test(wanted)) return { ok: false, error: '版本号不合法：' + String(version) }
+  if (!/^\d+\.\d+\.\d+/.test(wanted)) return { ok: false, error: "Invalid version number: " + String(version) }
   return fetchGithubRelease(wanted)
 }
 
@@ -306,8 +306,8 @@ function restartScript(pid, port, command, args, logPath, cwd) {
   }
   return [
     '#!/usr/bin/env node',
-    '/* 由 RedTeam 控制台的「自动更新」生成：等旧 dsh web 退出后，按原 argv 把它重新拉起。',
-    '   参数以数组形式传给 spawn —— shell 不参与，因此不存在引号转义与命令注入问题。 */',
+    "/* 由 RedTeam 控制台的「自动更新」生成：等旧 dsh web 退出后，按原 argv 把它重新拉起。",
+    "   参数以数组形式传给 spawn —— shell 不参与，因此不存在引号转义与命令注入问题。 */",
     "'use strict'",
     'const { spawn } = require("node:child_process")',
     'const { appendFileSync, mkdirSync } = require("node:fs")',
@@ -317,15 +317,15 @@ function restartScript(pid, port, command, args, logPath, cwd) {
     '',
     'const log = (msg) => {',
     '  const line = "[" + new Date().toISOString() + "] " + msg + "\\n"',
-    '  try { mkdirSync(dirname(CFG.log), { recursive: true }); appendFileSync(CFG.log, line) } catch (e) { /* 日志写不进去不该影响重启 */ }',
+    "  try { mkdirSync(dirname(CFG.log), { recursive: true }); appendFileSync(CFG.log, line) } catch (e) { /* 日志写不进去不该影响重启 */ }",
     '}',
     '',
     'const sleep = (ms) => new Promise((r) => setTimeout(r, ms))',
     '',
-    '/** 旧进程还在吗（kill -0 的等价物）。 */',
+    "/** 旧进程还在吗（kill -0 的等价物）。 */",
     'const alive = (pid) => { try { process.kill(pid, 0); return true } catch (e) { return false } }',
     '',
-    '/** 端口还有人在听吗（不依赖 ss/lsof）。 */',
+    "/** 端口还有人在听吗（不依赖 ss/lsof）。 */",
     'const portBusy = (port) => new Promise((resolve) => {',
     '  if (!port) { resolve(false); return }',
     '  const sock = connect({ host: "127.0.0.1", port: port })',
@@ -338,7 +338,7 @@ function restartScript(pid, port, command, args, logPath, cwd) {
     '})',
     '',
     'async function main() {',
-    '  log("等待旧进程 pid=" + CFG.oldPid + " 退出…")',
+    "  log(\"等待旧进程 pid=\" + CFG.oldPid + \" 退出…\")",
     '  for (let i = 0; i < 60; i += 1) {',
     '    if (!alive(CFG.oldPid)) break',
     '    await sleep(1000)',
@@ -347,7 +347,7 @@ function restartScript(pid, port, command, args, logPath, cwd) {
     '    if (!(await portBusy(CFG.port))) break',
     '    await sleep(1000)',
     '  }',
-    '  log("启动：" + CFG.command + " " + CFG.args.join(" "))',
+    "  log(\"启动：\" + CFG.command + \" \" + CFG.args.join(\" \"))",
     '  const child = spawn(CFG.command, CFG.args, {',
     '    cwd: CFG.cwd,',
     '    detached: true,',
@@ -355,10 +355,10 @@ function restartScript(pid, port, command, args, logPath, cwd) {
     '    env: process.env,',
     '  })',
     '  child.unref()',
-    '  log("已拉起新进程 pid=" + child.pid)',
+    "  log(\"已拉起新进程 pid=\" + child.pid)",
     '}',
     '',
-    'main().catch((error) => { log("重启失败：" + (error && error.message ? error.message : String(error))) })',
+    "main().catch((error) => { log(\"重启失败：\" + (error && error.message ? error.message : String(error))) })",
     '',
   ].join('\n')
 }
@@ -366,7 +366,7 @@ function restartScript(pid, port, command, args, logPath, cwd) {
 /** 应用更新：装新版本 + 生成重启脚本 + 让当前进程退出。 */
 async function applyUpdate(ctx, dir, name, targetVersion) {
   const release = targetVersion ? await checkRelease(targetVersion) : await checkLatest()
-  if (release.ok !== true) return { ok: false, error: release.error || '找不到可安装的 GitHub Release。' }
+  if (release.ok !== true) return { ok: false, error: release.error || "No installable GitHub Release found." }
   const primary = packageManagerOf(dir)
   const spec = release.asset.url
   const attempt = async (pm) => {
@@ -379,13 +379,13 @@ async function applyUpdate(ctx, dir, name, targetVersion) {
     /* 首选包管理器失败就换另一个再试一次：profile 由 pnpm 管理但机器上没装 pnpm、
        或 npm 因 workspace 布局拒绝写入，都属于"换一个就能装"的情况。
        两个都失败才报错，并把两次输出都带上，别让用户猜。 */
-    const first = pm + ' ' + args.join(' ') + '：' + String(r.stderr || r.stdout || '').trim().slice(0, 600)
+    const first = pm + ' ' + args.join(' ') + ': ' + String(r.stderr || r.stdout || '').trim().slice(0, 600)
     const retry = await attempt(primary === 'pnpm' ? 'npm' : 'pnpm')
     if (retry.r.code !== 0) {
       return {
         ok: false,
-        error: '安装失败。第一次：' + first + ' ｜ 第二次：' + retry.pm + ' ' + retry.args.join(' ')
-          + '：' + String(retry.r.stderr || retry.r.stdout || '').trim().slice(0, 600),
+        error: "Install failed. First attempt: " + first + " | second attempt: " + retry.pm + ' ' + retry.args.join(' ')
+          + ': ' + String(retry.r.stderr || retry.r.stdout || '').trim().slice(0, 600),
       }
     }
     pm = retry.pm
@@ -562,15 +562,15 @@ async function resolveRedteamScope(ctx) {
   if (typeof presets?.standingKeyFor === 'function') {
     return { key: await presets.standingKeyFor(REDTEAM_PRESET_ID), release: null }
   }
-  let seen = '（没有 agentPresets 服务）'
+  let seen = " (no agentPresets service)"
   if (presets) {
     const proto = Object.getPrototypeOf(presets)
     seen = Object.getOwnPropertyNames(proto)
       .filter((name) => typeof presets[name] === 'function')
       .slice(0, 16)
-      .join(', ') || '（看不到任何方法）'
+      .join(', ') || " (no methods visible)"
   }
-  throw new Error('当前 DSH 的 agentPresets 缺少 acquireScope / standingKeyFor；实际可用：' + seen)
+  throw new Error("The current DSH agentPresets is missing acquireScope / standingKeyFor; actually available: " + seen)
 }
 
 /**
@@ -595,11 +595,11 @@ async function handleSkillOp(ctx, request) {
       if (fallback && fallback.ok !== false) {
         fallback.scope_fallback = { reason }
         fallback.note = (fallback.note ? fallback.note + '\n' : '')
-          + '注意：红队 preset 作用域解析失败，已退回无 scope 技能目录：' + reason
+          + "Note: red-team preset scope resolution failed; fell back to an unscoped skill directory: " + reason
         return fallback
       }
     } catch { /* 回退也失败，走下面的明确错误 */ }
-    return { ok: false, error: '无法解析红队 preset 作用域：' + reason }
+    return { ok: false, error: "Failed to resolve red-team preset scope: " + reason }
   }
   /* 作用域是"租约"：无论读取成功还是抛错，读完都要还回去。 */
   try {
@@ -632,7 +632,7 @@ async function readSkillOp(ctx, request, scope) {
     const byDir = new Map()
     const items = list.map((s) => {
       const dir = s.resourceBase && s.resourceBase.kind === 'directory' ? s.resourceBase.path : null
-      const name = dir === null ? '(非文件系统来源)' : dir
+      const name = dir === null ? "(non-filesystem source)" : dir
       byDir.set(name, (byDir.get(name) || 0) + 1)
       bySource.set(s.source, (bySource.get(s.source) || 0) + 1)
       const avail = availability.byName.get(s.name)
@@ -649,7 +649,7 @@ async function readSkillOp(ctx, request, scope) {
         fromPlugin: sameDir(dir, PLUGIN_SKILLS_DIR),
         /* 可用性：available 能直接跑 / broken 有明确缺口 / unknown 正文读不到判不了 */
         availability: avail ? avail.status : 'unknown',
-        problems: avail ? avail.problems : ['未检查'],
+        problems: avail ? avail.problems : ["Not checked"],
         needs_user: avail ? avail.needs_user : [],
       }
     })
@@ -664,13 +664,13 @@ async function readSkillOp(ctx, request, scope) {
         cached: availability.cached,
         broken: Array.from(availability.byName.values()).filter((x) => x.status === 'broken')
           .map((x) => ({ name: x.name, issues: x.issues, problems: x.problems, needs_user: x.needs_user })),
-        note: '可用性 = 技能文件存在 + 正文能加载 + 必需环境变量已设置 + 正文引用的本机路径存在 + 没有未填的基础设施占位符；'
-          + '判定用的是运行 dsh 的这个进程的环境变量（不是 shell 里 export 的）。未列出的技能正文读不到，状态为未知。',
+        note: "Availability = skill file exists + body loads + required env vars set + local paths referenced by the body exist + no unfilled infrastructure placeholders;"
+          + "Determined using the env vars of the process running dsh (not those exported in a shell). Bodies of unlisted skills cannot be read, so their status is unknown.",
       },
       bySource: Array.from(bySource, ([k, n]) => ({ key: k, n })).sort((a, b) => b.n - a.n),
       byDir: Array.from(byDir, ([k, n]) => ({ key: k, n })).sort((a, b) => b.n - a.n),
-      note: '技能由 DSH 原生注册表管理：DSH 自带根 + $DSH_HOME/skills + 项目根 .dsh/skills、.agents/skills + 各插件注册的根。本插件只自带 ' +
-        '了 ' + items.filter((x) => x.fromPlugin).length + ' 个（随包分发），其余来自其它来源。',
+      note: "Skills are managed by DSH's native registry: DSH built-in root + $DSH_HOME/skills + project root .dsh/skills, .agents/skills + roots registered by plugins. This plugin only bundles " +
+        "" + items.filter((x) => x.fromPlugin).length + " (bundled); the rest come from other sources.",
       items,
     }
   }
@@ -708,14 +708,14 @@ async function handleAgentsOp(ctx, request) {
     const next = saveMaxAgents(root, request.max)
     return {
       ok: true, max: next, source: 'settings', limit: MAX_AGENTS_LIMIT,
-      note: '已保存为 ' + next + ' 个并发执行智能体，**立即生效**（派活时按新值放行，不用重启 dsh web）。',
+      note: "Saved: " + next + " concurrent execution agents, **effective immediately** (new value applies when dispatching; no dsh web restart needed).",
     }
   }
   const max = maxAgentsOf(root, process.env)
   const subagents = ctx.get('subagents')
   const sessions = ctx.get('sessions')
   if (subagents === undefined || subagents === null || sessions === undefined || sessions === null || typeof sessions.list !== 'function') {
-    return { ok: false, error: 'subagents / sessions 注册表不可用：读不到并发占用。', max }
+    return { ok: false, error: "subagents / sessions registry unavailable: cannot read concurrency usage.", max }
   }
   const children = []
   try {
@@ -732,7 +732,7 @@ async function handleAgentsOp(ctx, request) {
       } catch { /* 单个会话读不到就跳过 */ }
     }
   } catch (error) {
-    return { ok: false, error: '列子会话失败：' + (error && error.message ? error.message : String(error)), max }
+    return { ok: false, error: "Failed to list child sessions: " + (error && error.message ? error.message : String(error)), max }
   }
   const running = children.filter((c) => c.activity === 'running')
   return {
@@ -741,7 +741,7 @@ async function handleAgentsOp(ctx, request) {
     source: maxAgentsSourceOf(root, process.env),
     limit: MAX_AGENTS_LIMIT,
     default_max: DEFAULT_MAX_AGENTS,
-    note: '同一会话（靶标）同时最多 ' + max + ' 个执行智能体；默认顺序派活。',
+    note: "Max per session (target) at once: " + max + " execution agents; work is dispatched sequentially by default.",
   }
 }
 
@@ -789,15 +789,15 @@ async function handleUpdateOp(ctx, request) {
       install: { mode: pre.sourceInstall ? 'source' : 'package', dir: pre.dir, packageManager: pre.packageManager, sourceInstall: pre.sourceInstall },
       blockers: pre.blockers,
       notes: pre.notes.concat(localAhead
-        ? ['本机版本（' + pkg.version + '）比 GitHub Release 最新版（' + check.latest + '）还新：'
-           + '当前跑的是尚未发布的开发版本；要回退版本请显式指定 GitHub Release 版本。']
+        ? ["Local version (" + pkg.version + ") is newer than the latest GitHub Release (" + check.latest + "):"
+           + "Currently running an unreleased dev build; to roll back, explicitly specify a GitHub Release version."]
         : []),
       running_agents: pre.running,
     }
   }
   /* updateApply */
   if (pre.blockers.length > 0) {
-    return { ok: false, error: '现在不能更新：' + pre.blockers.join(' '), blockers: pre.blockers, notes: pre.notes }
+    return { ok: false, error: "Cannot update right now: " + pre.blockers.join(' '), blockers: pre.blockers, notes: pre.notes }
   }
   /* target 会用于选择 GitHub Release tag：只接受纯 semver（可带 v 前缀），
      其余一律拒绝，避免把"装任意 URL/包并重启进程"暴露给浏览器侧输入。 */
@@ -806,14 +806,14 @@ async function handleUpdateOp(ctx, request) {
     return {
       ok: false,
       current: pkg.version,
-      error: 'updateApply 的 target 必须是纯版本号（如 0.11.0），收到 ' + JSON.stringify(rawTarget)
-        + '。不接受包名、路径、URL 或包管理器参数。',
+      error: "updateApply target must be a plain version number (e.g. 0.11.0), received " + JSON.stringify(rawTarget)
+        + ". Package names, paths, URLs, and package-manager arguments are not accepted.",
     }
   }
   const result = await applyUpdate(ctx, pre.dir, pkg.name, rawTarget || null)
   if (result.ok !== true) return Object.assign({ current: pkg.version }, result)
   return Object.assign({ current: pkg.version, latest: request.target || result.installed || null }, result, {
-    note: '已安装，正在重启 dsh web（页面会在几秒内断开，重启完成后刷新即可看到新版本）。重启日志：' + result.restart.log,
+    note: "Installed; restarting dsh web (the page disconnects for a few seconds; refresh after restart to see the new version). Restart log: " + result.restart.log,
   })
 }
 

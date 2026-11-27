@@ -57,8 +57,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: redteam
-        name: "红队模式"
-        description: "攻防演练模式：发送一个靶标单位名称即可拉起红队智能体。内置主会话 + 信息收集/资产梳理/漏洞发现/漏洞利用/内网渗透五个执行角色（并发默认 3 个，可在控制台调整），资产测绘落入 SQLite 资产库，技能库可自行配置。"
+        name: "Red Team Mode"
+        description: "Red-team exercise mode: send a target unit name and the red-team agent spins up. Includes a main session plus five execution roles (recon / asset assessment / vulnerability discovery / exploitation / intranet penetration; concurrency defaults to 3 and is adjustable in the console). Asset mapping is stored in a SQLite asset DB, and the skill library is configurable."
         order: 10
         plugins:
           # The `redteam` agent preset: 攻防演练红队指挥智能体（由 standard 复制改造）。
@@ -471,8 +471,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: redteam-worker
-        name: "红队执行角色"
-        description: "红队主会话派活时自动选用的执行角色预设（信息收集 / 资产梳理 / 漏洞发现 / 漏洞利用 / 内网渗透）。不含任何委派工具，请不要手动选择。"
+        name: "Red Team Executor"
+        description: "Execution role preset automatically selected when the red-team main session dispatches work (recon / asset assessment / vulnerability discovery / exploitation / intranet penetration). Contains no delegation tools; do not select it manually."
         order: 90
         plugins:
           # The `redteam-worker` agent preset: 红队执行角色
@@ -659,8 +659,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: redteam-worker-recon
-        name: "红队执行角色 · 信息收集"
-        description: "红队主会话派活时自动选用的信息收集执行预设（按角色裁剪工具），请不要手动选择。"
+        name: "Red Team Executor · Recon"
+        description: "Execution preset auto-selected when the red-team main session dispatches work (recon); tools are trimmed per role. Do not select it manually."
         order: 91
         plugins:
           # The `redteam-worker` agent preset: 红队执行角色
@@ -849,8 +849,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: redteam-worker-assess
-        name: "红队执行角色 · 资产梳理"
-        description: "红队主会话派活时自动选用的资产梳理执行预设（按角色裁剪工具），请不要手动选择。"
+        name: "Red Team Executor · Asset assessment"
+        description: "Execution preset auto-selected when the red-team main session dispatches work (asset assessment); tools are trimmed per role. Do not select it manually."
         order: 92
         plugins:
           # The `redteam-worker` agent preset: 红队执行角色
@@ -1039,8 +1039,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: redteam-worker-vuln-scan
-        name: "红队执行角色 · 漏洞发现"
-        description: "红队主会话派活时自动选用的漏洞发现执行预设（按角色裁剪工具），请不要手动选择。"
+        name: "Red Team Executor · Vulnerability discovery"
+        description: "Execution preset auto-selected when the red-team main session dispatches work (vulnerability discovery); tools are trimmed per role. Do not select it manually."
         order: 93
         plugins:
           # The `redteam-worker` agent preset: 红队执行角色
@@ -1229,8 +1229,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: redteam-worker-exploit
-        name: "红队执行角色 · 漏洞利用"
-        description: "红队主会话派活时自动选用的漏洞利用执行预设（按角色裁剪工具），请不要手动选择。"
+        name: "Red Team Executor · Exploitation"
+        description: "Execution preset auto-selected when the red-team main session dispatches work (exploitation); tools are trimmed per role. Do not select it manually."
         order: 94
         plugins:
           # The `redteam-worker` agent preset: 红队执行角色
@@ -1419,8 +1419,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: redteam-worker-internal-recon
-        name: "红队执行角色 · 内网信息收集"
-        description: "红队主会话派活时自动选用的内网信息收集执行预设（按角色裁剪工具），请不要手动选择。"
+        name: "Red Team Executor · Intranet recon"
+        description: "Execution preset auto-selected when the red-team main session dispatches work (intranet recon); tools are trimmed per role. Do not select it manually."
         order: 95
         plugins:
           # The `redteam-worker` agent preset: 红队执行角色
@@ -1609,8 +1609,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: redteam-worker-internal
-        name: "红队执行角色 · 内网渗透"
-        description: "红队主会话派活时自动选用的内网渗透执行预设（按角色裁剪工具），请不要手动选择。"
+        name: "Red Team Executor · Intranet penetration"
+        description: "Execution preset auto-selected when the red-team main session dispatches work (intranet penetration); tools are trimmed per role. Do not select it manually."
         order: 96
         plugins:
           # The `redteam-worker` agent preset: 红队执行角色

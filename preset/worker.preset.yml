@@ -1,2 +1,2 @@
-name: 红队执行角色
-description: 红队主会话派活时自动选用的执行角色预设（信息收集 / 资产梳理 / 漏洞发现 / 漏洞利用 / 内网渗透）。不含任何委派工具，请不要手动选择。
+name: Red Team Executor
+description: Execution role preset automatically selected when the red-team main session dispatches work (recon / asset assessment / vulnerability discovery / exploitation / intranet penetration). Contains no delegation tools; do not select it manually.

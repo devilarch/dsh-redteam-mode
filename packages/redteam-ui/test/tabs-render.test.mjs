@@ -363,7 +363,7 @@ function makeResponses(shape) {
     skillCatalog: w({ ok: true, total: 1, fromPlugin: 1, note: '',
       availability: { summary: { available: 1, broken: 0, unknown: 0 }, checked_at: '2026-01-01T00:00:00Z', cached: false, broken: [], note: '' },
       byDir: [{ key: '/tmp/skills', n: 1 }], bySource: [{ key: 'plugin', n: 1 }],
-      items: arr([{ name: 'fofa-recon', description: '【侦察】FOFA 测绘', category: '侦察', whenToUse: '信息收集', provider: 'redteam', source: 'plugin', dir: '/tmp/skills', fromPlugin: true, modelInvocable: true, userInvocable: true, availability: 'available', problems: [], needs_user: [] }, { name: 'agent-experience', description: 'DSH 通用技能', category: '未分类', whenToUse: '', provider: 'dsh', source: 'builtin', dir: '/tmp/dsh', fromPlugin: false, modelInvocable: true, userInvocable: true, availability: 'available', problems: [], needs_user: [] }]) }),
+      items: arr([{ name: 'fofa-recon', description: '【侦察】FOFA 测绘', category: '侦察', whenToUse: '信息收集', provider: 'redteam', source: 'plugin', dir: '/tmp/skills', fromPlugin: true, modelInvocable: true, userInvocable: true, availability: 'available', problems: [], needs_user: [] }, { name: 'agent-experience', description: 'DSH 通用技能', category: 'Uncategorized', whenToUse: '', provider: 'dsh', source: 'builtin', dir: '/tmp/dsh', fromPlugin: false, modelInvocable: true, userInvocable: true, availability: 'available', problems: [], needs_user: [] }]) }),
     skillRead: w({ ok: true, name: 'fofa-recon', description: '【侦察】FOFA 测绘', category: '侦察', whenToUse: '信息收集', provider: 'redteam', source: 'plugin', path: '/tmp/skills/fofa.md', content: '# FOFA' }),
     consoleDigest: w({ ok: true, sections: {
       assets: { count: 1, at: '2026-01-02T03:04:05Z' }, findings: { count: 1, at: '2026-01-02T03:04:05Z' },
@@ -439,7 +439,7 @@ async function openFirstScoreRow() {
    · 「当前测试」→「资产测绘」（左侧与 C 段分组同级的入口）
    · 「攻击文件」→「漏洞战果」（子页签 + 每条漏洞的关联文件）
    故共 9 个页签（新增「凭据与文件」资源页；攻击链页已删除）。 */
-const TAB_LABELS = ['资产测绘', '智能体', '会话隧道', '凭据与文件', '漏洞战果', '得分目标', '报告', '知识库', '技能库']
+const TAB_LABELS = ['Asset mapping', 'Agent', 'Session tunnels', 'Credentials & files', 'Vulnerability results', 'Scoring target', 'Report', 'Knowledge base', 'Skills']
 
 /* ══════════════════════════════════════════════════════════════════════════
    ⑥ 断言
@@ -472,58 +472,58 @@ console.log('\n— 有数据时的关键内容（渲染确实用了接口返回�
   responses = makeResponses('data')
   resetInstances()
   const before = await renderAll()
-  const overviewBtn = before.hosts.find((x) => x.handlers.onClick && x.props.children === '态势')
+  const overviewBtn = before.hosts.find((x) => x.handlers.onClick && x.props.children === 'Situation')
   ok(overviewBtn !== undefined, '一级分区有「态势」入口')
   if (overviewBtn) overviewBtn.handlers.onClick()
   const ov = await renderAll()
-  ok(ov.texts.includes('下一步得分') && ov.texts.includes('入口'), '态势页：首屏给出战况/得分/入口')
-  ok(ov.texts.includes('当前得分') && ov.texts.includes('已得分'), '态势页：得分卡默认展示当前得分')
-  ok(['态势', '资产', '成果', '报告', '资源'].every((x) => ov.texts.includes(x)), '一级分区收敛为 5 个')
-  const dataR = await switchTab('资产测绘')
+  ok(ov.texts.includes('Next scoring step') && ov.texts.includes('Entry'), '态势页：首屏给出战况/得分/入口')
+  ok(ov.texts.includes('Current score') && ov.texts.includes('Scored'), '态势页：得分卡默认展示当前得分')
+  ok(['Situation', 'Assets', 'Achievements', 'Report', 'Resources'].every((x) => ov.texts.includes(x)), '一级分区收敛为 5 个')
+  const dataR = await switchTab('Asset mapping')
   ok(dataR.hosts.some((x) => x.props.className === 'rt-dock'), '数据密集页：默认保留侧栏，不自动全屏')
-  const r = await switchTab('资产测绘')
+  const r = await switchTab('Asset mapping')
   ok(r.texts.includes('10.1.1.1'), '资产测绘：IP 渲染出来')
-  ok(r.texts.includes('个 C 段'), '资产测绘：C 段分组头渲染出来（段默认收起）')
+  ok(r.texts.includes('C-blocks'), '资产测绘：C 段分组头渲染出来（段默认收起）')
   ok(!r.texts.includes('图谱'), '资产测绘：不再有「图谱」入口（已移除）')
-  ok(r.texts.includes('发现时间'), '资产测绘：「发现时间」视图仍在（删图谱时误伤过的那个）')
-  ok(r.texts.includes('下一步 10 台'), '资产测绘：有「下一步 10 台」队列入口')
-  ok(r.texts.includes('下一步 10 台 ·'), '资产测绘：默认进入下一步 10 台，而不是 174 行全量列表')
+  ok(r.texts.includes('Discovered'), '资产测绘：「发现时间」视图仍在（删图谱时误伤过的那个）')
+  ok(r.texts.includes('Next 10 hosts'), '资产测绘：有「下一步 10 台」队列入口')
+  ok(r.texts.includes('Next 10 hosts ·'), '资产测绘：默认进入下一步 10 台，而不是 174 行全量列表')
   const assetRow = r.hosts.find((x) => x.props.className === 'rt-row' && x.handlers && x.handlers.onClick)
   if (assetRow) assetRow.handlers.onClick()
   const rExpanded = await renderAll()
-  ok(rExpanded.texts.includes('概览') && rExpanded.texts.includes('服务摘要') && rExpanded.texts.includes('指纹摘要'),
+  ok(rExpanded.texts.includes('Overview') && rExpanded.texts.includes('Service summary') && rExpanded.texts.includes('Fingerprint summary'),
     '资产测绘：展开后按概览 / 服务 / 指纹分组展示')
-  ok(rExpanded.texts.includes('展开全部（端口') && rExpanded.texts.includes('关联'),
+  ok(rExpanded.texts.includes('Expand all (ports') && rExpanded.texts.includes('Linked'),
     '资产测绘：详情有明确收起/展开入口和关联计数')
-  const f = await switchTab('漏洞战果')
+  const f = await switchTab('Vulnerability results')
   /* 默认「按目标聚合」：顶层只显示目标，漏洞标题在展开后才出现 —— 断言按这个真实行为写，
      否则测试会因为'没找到标题'而红，但其实页面是对的。 */
-  ok(f.texts.includes('http://10.1.1.1') && /1 个漏洞/.test(f.texts), '漏洞战果：按目标聚合出分组（目标 + 漏洞数）')
+  ok(f.texts.includes('http://10.1.1.1') && /1 vulnerabilities/.test(f.texts), '漏洞战果：按目标聚合出分组（目标 + 漏洞数）')
   ok(f.texts.includes("后台管理员"), "漏洞战果：分组右侧显示「拿到什么权限」")
-  ok(f.texts.includes('只看战果'), '漏洞战果：默认只看已利用/拿到权限的战果（有切换按钮）')
+  ok(f.texts.includes('Results only ✓'), '漏洞战果：默认只看已利用/拿到权限的战果（有切换按钮）')
   /* 提示词编辑器现在挂在「智能体」页里，跟着该页一起渲染 */
-  const s = await switchTab('智能体')
+  const s = await switchTab('Agent')
   ok(s.texts.includes('主会话') || s.texts.includes('信息收集'), '智能体页：角色列表渲染出来')
-  ok(s.texts.includes('并发数量'), '智能体页：并发数量配置渲染出来')
-  ok(s.texts.includes('编队状态') || s.texts.includes('执行智能体'), '智能体页：有编队状态/在跑列表')
+  ok(s.texts.includes('Concurrency'), '智能体页：并发数量配置渲染出来')
+  ok(s.texts.includes('Roster status') || s.texts.includes('Execution agents'), '智能体页：有编队状态/在跑列表')
   ok(!s.texts.includes('e45') && !s.texts.includes('Admin@123'), '智能体页：不包含会话口令/凭据明文')
   /* Markdown 展示回归：这些提示文案/角色提示词本身是 Markdown，不能把 ** 和 ` 当正文露出来 */
   ok(!s.texts.includes('**'), '智能体页：不再露出 Markdown 粗体标记 **')
   ok(!s.texts.includes('`'), '智能体页：不再露出行内代码反引号')
-  ok(s.texts.includes('redteam_agent_slot') && s.texts.includes('同时最多 3 个执行智能体'),
+  ok(s.texts.includes('redteam_agent_slot') && s.texts.includes('Max execution agents per target at once'),
     '智能体页：粗体/行内代码里的文字仍然可读')
   ok(!s.texts.includes('# 指挥') && s.texts.includes('指挥'), '智能体页：角色提示词默认渲染预览（不露 # 标题标记）')
-  const sess = await switchTab('会话隧道')
+  const sess = await switchTab('Session tunnels')
   ok(sess.texts.includes('••••••••') && !sess.texts.includes('e45'), '会话隧道：WebShell 口令默认掩码，不直显')
-  ok(sess.texts.includes('代理地址') && sess.texts.includes('目标侧入口') && sess.texts.includes('连接口令'),
+  ok(sess.texts.includes('Proxy address') && sess.texts.includes('Target-side entry') && sess.texts.includes('Connection password'),
     '会话隧道：WebShell/隧道按固定字段分行展示')
-  const k = await switchTab('技能库')
+  const k = await switchTab('Skills')
   ok(k.texts.includes('fofa-recon'), '技能库：技能名渲染出来')
-  ok(k.texts.includes('全部分类') && k.texts.includes('侦察'), '技能库：分类筛选与分类标签渲染出来')
-  ok(k.texts.includes('只看红队技能'), '技能库：默认只看红队技能')
+  ok(k.texts.includes('All categories') && k.texts.includes('侦察'), '技能库：分类筛选与分类标签渲染出来')
+  ok(k.texts.includes('Show only red-team skills'), '技能库：默认只看红队技能')
   ok(!k.texts.includes('agent-experience'), '技能库：默认隐藏未分类的 DSH 通用技能')
   ok(!k.texts.includes('**') && !k.texts.includes('`'), '技能库：列表不露 Markdown 标记')
-  const repClosed = await switchTab('报告')
+  const repClosed = await switchTab('Report')
   ok(repClosed.texts.includes('边界突破'), '报告：阶段行默认渲染（正文收起）')
   const stageRow = repClosed.hosts.find((x) => typeof x.props.className === 'string'
     && x.props.className.indexOf('rt-rep-stage') !== -1 && x.handlers.onClick)
@@ -533,11 +533,11 @@ console.log('\n— 有数据时的关键内容（渲染确实用了接口返回�
   const panelCss = readFileSync(new URL('../lib/styles.js', import.meta.url), 'utf8')
   ok(panelCss.includes('--dsh-frame-chrome-top') && panelCss.includes('.rt-full{position:fixed;top:var(--dsh-frame-chrome-top'),
     '面板与全屏视图都避开桌面标题栏，不覆盖 Windows 最小化/最大化/关闭按钮')
-  ok(rep.texts.includes('详细报告查看'), '报告：可展开「详细报告查看」（与下载报告同源）')
+  ok(rep.texts.includes('Detailed report'), '报告：可展开「详细报告查看」（与下载报告同源）')
   const clientSrc = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
   ok(clientSrc.includes("a.download = 'report-' + safe + '.md'") && !clientSrc.includes("replace(/[^\\w.\\-]/g, '_')"),
     '报告下载：文件名保留中文靶标名，不再把中文替换成下划线')
-  ok(clientSrc.includes('攻击文件（可复现路径）') && clientSrc.includes('x.attack_files'),
+  ok(clientSrc.includes('Attack files (reproducible paths)') && clientSrc.includes('x.attack_files'),
     '报告：条目渲染攻击文件可复现路径')
   ok(clientSrc.includes('FULL_REQUEST_EVENT') && clientSrc.includes('data-windows-titlebar') && clientSrc.includes('requestFullInPlace'),
     '桌面端「全面浏览」回退到同窗全屏（不依赖被 Electron 拦截的 window.open）')
@@ -548,25 +548,25 @@ console.log('\n— 有数据时的关键内容（渲染确实用了接口返回�
     '报告：模型回报里的 Markdown 粗体按文本渲染')
   ok(rep.texts.includes('rpc-api/**') && rep.texts.includes('/admin-api/'),
     '报告：URL/glob 里的 ** 保持原样（不被误判成 Markdown 粗体）')
-  ok(rep.texts.includes('复现缺口 1 项'), '报告：首屏给出不可复现条目数')
+  ok(rep.texts.includes('Reproduction gaps 1 items'), '报告：首屏给出不可复现条目数')
   ok(rep.texts.includes('没有关联 vuln_id'), '报告：缺口清单写出具体要补什么（不是只给一个比例）')
-  ok(rep.texts.includes('证据截图'), '报告：证据截图图条渲染出来')
-  ok(rep.texts.includes('隧道连通性截图') && rep.texts.includes('记录生成的证据摘录'),
+  ok(rep.texts.includes('Evidence screenshot'), '报告：证据截图图条渲染出来')
+  ok(rep.texts.includes('隧道连通性截图') && rep.texts.includes('Record-generated evidence excerpt'),
     '报告：现场截图与生成的证据摘录分别标注（不能混为一谈）')
-  const sc = await switchTab('得分目标')
-  ok(sc.texts.includes('已得分项目'), '得分目标：默认表头显示已得分项目，不再按分值从低到高')
-  ok(sc.texts.includes('已得分') && sc.texts.includes('高分缺口') && sc.texts.includes('全部'),
+  const sc = await switchTab('Scoring target')
+  ok(sc.texts.includes('Scored items'), '得分目标：默认表头显示已得分项目，不再按分值从低到高')
+  ok(sc.texts.includes('Scored') && sc.texts.includes('High-value gaps') && sc.texts.includes('All '),
     '得分目标：默认「已得分」，并保留高分缺口/完整列表切换')
-  ok(sc.texts.includes('默认只显示已经得分的项目'), '得分目标：首屏只列已得分项目')
+  ok(sc.texts.includes('By default shows only scored items'), '得分目标：首屏只列已得分项目')
   ok(!sc.texts.includes('按分值从低到高'), '得分目标：不再显示低到高排序')
   ok(sc.texts.includes('突破网络边界') || sc.texts.includes('进入逻辑隔离业务内网'), '得分目标：分组渲染出来')
   await openFirstScoreRow()
-  const sc2 = await switchTab('得分目标')
-  ok(sc2.texts.includes('证据截图'), '得分目标：展开得分点后有证据截图条')
-  ok(/显示 2 张/.test(sc2.texts), '得分目标：图条报出"显示几张"（' +
-    ((/显示 \d+ 张/.exec(sc2.texts) || ['未找到'])[0]) + '）')
+  const sc2 = await switchTab('Scoring target')
+  ok(sc2.texts.includes('Evidence screenshots'), '得分目标：展开得分点后有证据截图条')
+  ok(/Show 2 images/.test(sc2.texts), '得分目标：图条报出"显示几张"（' +
+    ((/Show \d+ images/.exec(sc2.texts) || ['未找到'])[0]) + '）')
   ok(sc2.texts.includes('隧道连通性截图'), '得分目标：截图说明渲染出来')
-  ok(sc2.texts.includes('#1') && sc2.texts.includes('+1000 分') && sc2.texts.includes('展开完整证据 / 判定'),
+  ok(sc2.texts.includes('#1') && sc2.texts.includes('+1000 pts') && sc2.texts.includes('Expand full evidence / verdict'),
     '得分目标：命中记录按卡片展示分值/结果/详情入口')
 }
 
@@ -575,10 +575,10 @@ console.log('\n— 空数据态给出"下一步怎么做"的引导（不是白�
   responses = makeResponses('empty')
   resetInstances()
   await renderAll()
-  const f = await switchTab('漏洞战果')
-  ok(/没有已利用|暂无漏洞记录/.test(f.texts), '漏洞战果：空态文案渲染（' + (f.texts.match(/没有已利用|暂无[^ ]*/) || ['无'])[0] + '）')
+  const f = await switchTab('Vulnerability results')
+  ok(/No exploited|No vulnerability records/.test(f.texts), '漏洞战果：空态文案渲染（' + (f.texts.match(/No exploited|No vulnerability[^ ]*/) || ['无'])[0] + '）')
   /* 「攻击文件」已并入漏洞战果：切到该子页签看空态 */
-  const a = await switchTab('漏洞战果')
+  const a = await switchTab('Vulnerability results')
   ok(a.texts.length > 0, '漏洞战果（含攻击文件子页签）：空态不崩')
 }
 
@@ -587,11 +587,11 @@ console.log('\n— 页签合并后的入口（当前测试→资产测绘 / 攻�
   responses = makeResponses('data')
   resetInstances()
   await renderAll()
-  const a = await switchTab('资产测绘')
-  ok(/当前测试/.test(a.texts), '资产测绘页有「当前测试」入口（与 全部C段/外网资产/内网资产 同级）')
-  const f = await switchTab('漏洞战果')
-  const art = await switchTab('凭据与文件')
-  ok(art.texts.includes('凭据与文件') && art.texts.includes('攻击文件'), '凭据/访问会话/攻击文件已移到资源分区的「凭据与文件」页')
+  const a = await switchTab('Asset mapping')
+  ok(/Currently testing/.test(a.texts), '资产测绘页有「当前测试」入口（与 全部C段/外网资产/内网资产 同级）')
+  const f = await switchTab('Vulnerability results')
+  const art = await switchTab('Credentials & files')
+  ok(art.texts.includes('Credentials & files') && art.texts.includes('Attack files'), '凭据/访问会话/攻击文件已移到资源分区的「凭据与文件」页')
 }
 
 console.log('\n— 当前测试 ⇄ 资产列表 来回切换（回归：切过去回不来）')
@@ -613,31 +613,31 @@ console.log('\n— 当前测试 ⇄ 资产列表 来回切换（回归：切过�
     return renderAll()
   }
   /* 资产列表视图的判据：搜索框在（它是 placeholder 属性，不是文本）——测试视图下整个工具条收起 */
-  const hasSearchBox = (r) => r.hosts.some((x) => typeof x.props.placeholder === 'string' && x.props.placeholder.includes('搜索 IP'))
+  const hasSearchBox = (r) => r.hosts.some((x) => typeof x.props.placeholder === 'string' && x.props.placeholder.includes('Search IP'))
   responses = makeResponses('data')
   resetInstances()
-  await switchTab('资产测绘')
+  await switchTab('Asset mapping')
   ok(hasSearchBox(await renderAll()), '资产测绘默认是资产列表视图')
 
-  const t = await clickByText('当前测试')
-  ok(t !== null && /实时 · 5s/.test(t.texts), '点「当前测试」切到测试视图')
+  const t = await clickByText('Currently testing')
+  ok(t !== null && /Live · 5s/.test(t.texts), '点「当前测试」切到测试视图')
   ok(t !== null && !hasSearchBox(t), '测试视图下收起资产搜索/过滤条')
 
-  const g = await clickByText('个 C 段')
-  ok(g !== null && hasSearchBox(g) && !/实时 · 5s/.test(g.texts),
+  const g = await clickByText('Intranet assets · ')
+  ok(g !== null && hasSearchBox(g) && !/Live · 5s/.test(g.texts),
     '在测试视图里点「内网资产 / 外网资产」组头能切回资产列表')
 
-  const t2 = await clickByText('当前测试')
-  ok(t2 !== null && /实时 · 5s/.test(t2.texts), '再点「当前测试」又能切过去')
+  const t2 = await clickByText('Currently testing')
+  ok(t2 !== null && /Live · 5s/.test(t2.texts), '再点「当前测试」又能切过去')
   /* C 段默认收起：确保组是展开的（不靠 toggle 次数猜状态），否则 C 段行根本没渲染 */
   {
     const cur = await renderAll()
-    if (!cur.texts.includes('10.1.1.0/24')) await clickByText('个 C 段')
+    if (!cur.texts.includes('10.1.1.0/24')) await clickByText('Intranet assets · ')
   }
-  const t3 = await clickByText('当前测试')
-  ok(t3 !== null && /实时 · 5s/.test(t3.texts), '（准备）第三次切到测试视图')
+  const t3 = await clickByText('Currently testing')
+  ok(t3 !== null && /Live · 5s/.test(t3.texts), '（准备）第三次切到测试视图')
   const seg = await clickByText('10.1.1.0/24')
-  ok(seg !== null && hasSearchBox(seg) && !/实时 · 5s/.test(seg.texts),
+  ok(seg !== null && hasSearchBox(seg) && !/Live · 5s/.test(seg.texts),
     '在测试视图里点某个 C 段也能切回资产列表')
 }
 
@@ -645,7 +645,7 @@ console.log('\n— 报错态显示错误而不是白屏')
 {
   responses = makeResponses('error')
   resetInstances()
-  const r = await switchTab('漏洞战果')
+  const r = await switchTab('Vulnerability results')
   ok(/模拟后端失败/.test(r.texts), '漏洞战果：后端报错时把错误文案显示出来（实际：' + JSON.stringify((r.texts.match(/模拟后端失败/) || ['未出现'])[0]) + '）')
 }
 
@@ -654,7 +654,7 @@ console.log('\n— 键盘可达性（回归护栏：不要再往页面里塞没�
 {
   responses = makeResponses('data')
   resetInstances()
-  const { hosts } = await switchTab('资产测绘')
+  const { hosts } = await switchTab('Asset mapping')
   const clicky = hosts.filter((x) => x.handlers.onClick)
   /* 原生 <button> 自带全部语义；只检查 div/span 这类"伪按钮" */
   const fakeButtons = clicky.filter((x) => x.tag !== 'button' && x.tag !== 'a')
@@ -681,7 +681,7 @@ const shownEngagement = (hosts) => {
 
 console.log('\n— 页签栏的 ARIA 语义')
 {
-  const { hosts } = await switchTab('技能库')
+  const { hosts } = await switchTab('Skills')
   const tabs = hosts.filter((x) => x.props.role === 'tab')
   const list = hosts.filter((x) => x.props.role === 'tablist')
   ok(list.length === 1, '页签栏有 role=tablist（1 个）')
@@ -748,7 +748,7 @@ console.log('\n— 面板跟随会话（切会话 → 换靶标）')
   const rB = await switchSession('s-B')
   ok(shownEngagement(rB.hosts) === ENGINE_B,
     '切到会话 s-B → 面板跟着显示它绑定的「' + ENGINE_B + '」（实际：' + shownEngagement(rB.hosts) + '）')
-  ok(rB.texts.includes('跟随会话'),
+  ok(rB.texts.includes('Follow session'),
     '状态提示显示「跟随会话」（面板正跟着当前会话走）')
 
   /* 用户手选别的靶标：这次选中期间不能被一次会话重渲染抢回去 */
@@ -760,7 +760,7 @@ console.log('\n— 面板跟随会话（切会话 → 换靶标）')
   ok(fetchCalls.includes('bindSessionEngagement'),
     '手选会写回 host 绑定表（下次切回本会话仍是它）')
   const warnEl = afterManual.hosts.find((x) => String(x.props.className || '').includes('rt-tag-warn')
-    && String(x.props.children || '').startsWith('未跟随'))
+    && String(x.props.children || '').startsWith('Not following'))
   ok(warnEl !== undefined,
     '状态提示变成「未跟随：<本会话的靶标>」（并给出点一下切回去）')
 
@@ -773,7 +773,7 @@ console.log('\n— 面板跟随会话（切会话 → 换靶标）')
     '切到没绑过靶标的会话：面板仍显示最后一次绑定的靶标（不清空）')
   const cTags = rC.hosts.filter((x) => String(x.props.className || '').includes('rt-tag'))
     .map((x) => String(x.props.children))
-  ok(rC.texts.includes('本会话未绑靶标'),
+  ok(rC.texts.includes('This session has no bound target'),
     '并如实提示「本会话未绑靶标」，不假装已绑定（实际标签：' + JSON.stringify(cTags) + '）')
 
   /* 升级前建的会话：落盘绑定表里没有它 —— 用会话标题（= 工作目录名 = 单位名）兜底 */
@@ -790,9 +790,9 @@ console.log('\n— 面板跟随会话（切会话 → 换靶标）')
     '绑定表里没有这个会话时，用会话标题反查到「' + ENGINE + '」（实际：' + shownEngagement(rT2.hosts) + '）')
   const foot = rT2.hosts.find((x) => typeof x.props.className === 'string'
     && x.props.className.indexOf('rt-foot') !== -1
-    && JSON.stringify(x.props).includes('会话标题'))
+    && JSON.stringify(x.props).includes('Session title'))
   const footText = foot === undefined ? '' : JSON.stringify(foot.props)
-  ok(footText.includes('会话标题'),
+  ok(footText.includes('Session title'),
     '底部如实标出「跟随来源：会话标题」，不冒充绑定（实际：' + footText.slice(0, 160) + '）')
 
   /* 知识库页默认按当前会话的靶标筛 */
@@ -802,9 +802,9 @@ console.log('\n— 面板跟随会话（切会话 → 换靶标）')
     useSessions: (sel) => sel({ byId: { 's-A': { id: 's-A', displayTitle: 's-A', blank: false } } }),
   })])
   fetchCalls.length = 0
-  const kb = await switchTab('知识库')
+  const kb = await switchTab('Knowledge base')
   ok(fetchCalls.some((op) => op === 'pocSearch'), '知识库发起了检索')
-  ok(kb.texts.includes('来源靶标 ' + ENGINE),
+  ok(kb.texts.includes('Source target ' + ENGINE),
     '知识库默认按会话绑定的靶标筛（页签顶部标出来源，可点回全库）')
 }
 console.log(`\n通过 ${pass}/${pass + fail}`)

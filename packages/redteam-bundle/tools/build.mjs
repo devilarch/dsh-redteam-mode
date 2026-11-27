@@ -154,12 +154,12 @@ const workerPreset = renderPreset('../preset/worker.cordis.yml')
    redteam-tools 的 config.profile。工具裁剪在插件里按排除集实现；profile 没被
    宿主传进来时回退 all，所以即使这里配置失效也只是“多看见工具”，不会少工具。 */
 const ROLE_PROFILES = [
-  { profile: 'recon', title: '信息收集' },
-  { profile: 'assess', title: '资产梳理' },
-  { profile: 'vuln-scan', title: '漏洞发现' },
-  { profile: 'exploit', title: '漏洞利用' },
-  { profile: 'internal-recon', title: '内网信息收集' },
-  { profile: 'internal', title: '内网渗透' },
+  { profile: 'recon', title: '信息收集', label: 'Recon' },
+  { profile: 'assess', title: '资产梳理', label: 'Asset assessment' },
+  { profile: 'vuln-scan', title: '漏洞发现', label: 'Vulnerability discovery' },
+  { profile: 'exploit', title: '漏洞利用', label: 'Exploitation' },
+  { profile: 'internal-recon', title: '内网信息收集', label: 'Intranet recon' },
+  { profile: 'internal', title: '内网渗透', label: 'Intranet penetration' },
 ]
 const workerMeta = read('../preset/worker.preset.yml')
 function renderWorkerVariant(role) {
@@ -171,8 +171,8 @@ function renderWorkerVariant(role) {
 }
 function workerVariantMeta(role) {
   return workerMeta
-    .replace(/^name:.*$/m, 'name: 红队执行角色 · ' + role.title)
-    .replace(/^description:.*$/m, 'description: 红队主会话派活时自动选用的' + role.title + '执行预设（按角色裁剪工具），请不要手动选择。')
+    .replace(/^name:.*$/m, 'name: Red Team Executor · ' + role.label)
+    .replace(/^description:.*$/m, 'description: Execution preset auto-selected when the red-team main session dispatches work (' + role.label.toLowerCase() + '); tools are trimmed per role. Do not select it manually.')
 }
 const workerVariants = ROLE_PROFILES.map((role) => ({ ...role, text: renderWorkerVariant(role) }))
 for (const role of workerVariants) {
