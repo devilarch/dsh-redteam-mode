@@ -37,7 +37,7 @@ DSH RedTeam 模式运行在 DeepSeek Harness（DSH）里，用来组织红队测
 
 ```sh
 dsh plugin --profile web add \
-  https://github.com/devilarch/dsh-redteam-mode/releases/download/v0.16.2/dsh-redteam-mode-0.16.2.tgz
+  https://github.com/devilarch/dsh-redteam-mode/releases/download/v0.16.3/dsh-redteam-mode-0.16.3.tgz
 ```
 
 安装后重启一次 `dsh web`，在助手栏选择“Red Team Mode”。
